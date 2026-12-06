@@ -85,7 +85,7 @@ export function AdminClientsPage() {
         clientId: client.id,
         email: client.email,
         fullName: client.full_name,
-        redirectTo: `${window.location.origin}/portal/settings`,
+        redirectTo: `${window.location.origin}/auth/set-password`,
       },
     });
 
