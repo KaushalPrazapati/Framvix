@@ -76,7 +76,7 @@ All five are deployed with JWT verification:
 - `set-gallery-passcode`
 - `verify-gallery-passcode`
 
-The gallery passcode pepper is generated inside Postgres and stored encrypted in Supabase Vault under `framvix_gallery_passcode_pepper`. It is read only by the service-role-only `get_gallery_passcode_pepper()` RPC. Do not copy it to the frontend, repository, or chat.
+The gallery passcode pepper is generated inside Postgres and stored encrypted in Supabase Vault under `framvix_gallery_passcode_pepper`. It is read only by the service-role-only `get_gallery_passcode_pepper()` RPC. Passcodes are hashed using HMAC-SHA-256, checked with a constant-time comparison, and must be 8–128 characters. Do not copy the pepper to the frontend, repository, or chat.
 
 ## Owner account
 
