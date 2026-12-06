@@ -12,6 +12,7 @@ export function AdminProjectsPage() {
   const [clients, setClients] = useState<ClientRow[]>([]);
   const [bookings, setBookings] = useState<BookingRow[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
+  const [formError, setFormError] = useState('');
 
   const [title, setTitle] = useState('');
   const [eventType, setEventType] = useState('Wedding');
@@ -42,7 +43,8 @@ export function AdminProjectsPage() {
     e.preventDefault();
     if (!supabase) return;
 
-    await supabase.from('projects').insert({
+    setFormError('');
+    const { error } = await supabase.from('projects').insert({
       title: title.trim(),
       event_type: eventType,
       event_date: eventDate || null,
@@ -53,6 +55,11 @@ export function AdminProjectsPage() {
       description: description.trim() || null,
       created_by: user?.id ?? null,
     });
+
+    if (error) {
+      setFormError(error.message);
+      return;
+    }
 
     setModalOpen(false);
     setTitle('');
@@ -72,7 +79,7 @@ export function AdminProjectsPage() {
           </div>
           <button
             type="button"
-            onClick={() => setModalOpen(true)}
+            onClick={() => { setFormError(''); setModalOpen(true); }}
             className="inline-flex items-center gap-2 border border-copper bg-copper px-5 py-3 text-xs font-medium uppercase tracking-editorial text-void"
           >
             <Plus className="h-4 w-4" />
@@ -80,8 +87,18 @@ export function AdminProjectsPage() {
           </button>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {projects.map((proj) => (
+        {projects.length === 0 ? (
+          <div className="mt-8 fvx-empty-state">
+            <div className="max-w-lg">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#d6a36d]/20 bg-[#d6a36d]/[0.08] text-[#e6b987]"><Plus className="h-6 w-6" /></span>
+              <h2 className="mt-5 font-serif text-3xl font-light text-white">Your production board starts here.</h2>
+              <p className="mt-3 text-sm leading-relaxed text-white/50">Create a project after a booking is confirmed. Link a client and booking to keep the shoot, gallery and delivery workflow connected.</p>
+              <button type="button" onClick={() => { setFormError(''); setModalOpen(true); }} className="fvx-button-primary mt-6">Create first project <Plus className="h-4 w-4" /></button>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {projects.map((proj) => (
             <article key={proj.id} className="border border-hairline bg-charcoal/50 p-6">
               <div className="flex items-center justify-between text-[10px] uppercase tracking-widest2 text-copper">
                 <span>{proj.event_type}</span>
@@ -96,7 +113,8 @@ export function AdminProjectsPage() {
               )}
             </article>
           ))}
-        </div>
+          </div>
+        )}
 
         {modalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-void/90 p-4 backdrop-blur-sm">
@@ -107,6 +125,8 @@ export function AdminProjectsPage() {
                   <X className="h-4 w-4 text-muted" />
                 </button>
               </div>
+
+              {formError && <p role="alert" className="mt-5 rounded-xl border border-red-400/25 bg-red-400/[0.06] p-3 text-xs text-red-200">{formError}</p>}
 
               <div className="mt-5 space-y-4">
                 <div>
