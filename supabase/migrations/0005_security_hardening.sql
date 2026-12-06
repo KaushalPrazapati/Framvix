@@ -188,3 +188,58 @@ CREATE POLICY activity_logs_auth_insert_own ON public.activity_logs
 
 COMMENT ON FUNCTION public.guard_client_media_asset_update() IS
   'Restricts CLIENT updates on media_assets to is_favourite only; staff/admin workflows remain governed by RLS.';
+
+
+-- Clients can edit only their own display name and phone number from the portal.
+-- The trigger preserves account ownership, contact email, access status, notes,
+-- and all studio-managed invitation fields.
+CREATE OR REPLACE FUNCTION public.guard_client_self_update()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF public.current_user_role() = 'CLIENT' THEN
+    IF
+      NEW.id IS DISTINCT FROM OLD.id OR
+      NEW.user_id IS DISTINCT FROM OLD.user_id OR
+      NEW.partner_name IS DISTINCT FROM OLD.partner_name OR
+      NEW.email IS DISTINCT FROM OLD.email OR
+      NEW.city IS DISTINCT FROM OLD.city OR
+      NEW.notes IS DISTINCT FROM OLD.notes OR
+      NEW.access_enabled IS DISTINCT FROM OLD.access_enabled OR
+      NEW.invited_at IS DISTINCT FROM OLD.invited_at OR
+      NEW.created_by IS DISTINCT FROM OLD.created_by OR
+      NEW.created_at IS DISTINCT FROM OLD.created_at
+    THEN
+      RAISE EXCEPTION 'Clients may only update their own name and phone number'
+        USING ERRCODE = '42501';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_guard_client_self_update ON public.clients;
+CREATE TRIGGER trg_guard_client_self_update
+  BEFORE UPDATE ON public.clients
+  FOR EACH ROW EXECUTE FUNCTION public.guard_client_self_update();
+
+DROP POLICY IF EXISTS clients_update_own_profile ON public.clients;
+CREATE POLICY clients_update_own_profile ON public.clients
+  FOR UPDATE
+  USING (
+    user_id = auth.uid()
+    AND public.current_user_role() = 'CLIENT'
+    AND access_enabled = TRUE
+  )
+  WITH CHECK (
+    user_id = auth.uid()
+    AND public.current_user_role() = 'CLIENT'
+    AND access_enabled = TRUE
+  );
+
+COMMENT ON FUNCTION public.guard_client_self_update() IS
+  'Allows a client portal user to update only their own full_name and phone fields; all account and studio-managed fields remain protected.';
