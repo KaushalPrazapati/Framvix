@@ -171,7 +171,7 @@ export function AdminProjectsPage() {
               <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#d6a36d]/20 bg-[#d6a36d]/[0.08] text-[#e6b987]"><Plus className="h-6 w-6" /></span>
               <h2 className="mt-5 font-serif text-3xl font-light text-white">Your production board starts here.</h2>
               <p className="mt-3 text-sm leading-relaxed text-white/50">Create a project after a booking is confirmed. Link a client and booking to keep the shoot, gallery and delivery workflow connected.</p>
-              <button type="button" onClick={() => { setFormError(''); setModalOpen(true); }} className="fvx-button-primary mt-6">Create first project <Plus className="h-4 w-4" /></button>
+              <button type="button" onClick={openCreate} className="fvx-button-primary mt-6">Create first project <Plus className="h-4 w-4" /></button>
             </div>
           </div>
         ) : (
