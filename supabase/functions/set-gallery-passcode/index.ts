@@ -19,56 +19,70 @@ Deno.serve(async (req) => {
     const { data: caller } = await adminClient.auth.getUser(jwt);
     if (!caller.user) return jsonResponse({ error: 'Invalid session' }, 401);
 
-    const { data: profile } = await adminClient
-      .from('profiles')
-      .select('account_status')
-      .eq('id', caller.user.id)
-      .single();
+    const [{ data: profile }, { data: roleRow }] = await Promise.all([
+      adminClient.from('profiles').select('account_status').eq('id', caller.user.id).single(),
+      adminClient.from('user_roles').select('role').eq('user_id', caller.user.id).single(),
+    ]);
 
     if (!profile || profile.account_status !== 'ACTIVE') {
       return jsonResponse({ error: 'Account access is disabled' }, 403);
     }
-
-    const { data: roleRow } = await adminClient
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', caller.user.id)
-      .single();
-
     if (!roleRow || !['ADMIN', 'STAFF'].includes(roleRow.role)) {
       return jsonResponse({ error: 'Forbidden' }, 403);
     }
 
-    const { albumId, passcode, hint } = await req.json();
+    const body = await req.json();
+    const { albumId, passcode, hint, clearPasscode = false } = body;
     if (!albumId) return jsonResponse({ error: 'albumId is required' }, 400);
-    if (passcode && typeof passcode === 'string' && passcode.trim().length > 0 && passcode.trim().length < 8) {
+
+    const hasNewPasscode = typeof passcode === 'string' && passcode.trim().length > 0;
+    if (hasNewPasscode && passcode.trim().length < 8) {
       return jsonResponse({ error: 'Gallery passcodes must contain at least 8 characters.' }, 400);
     }
-    if (passcode && typeof passcode === 'string' && passcode.trim().length > 128) {
+    if (hasNewPasscode && passcode.trim().length > 128) {
       return jsonResponse({ error: 'Gallery passcodes cannot exceed 128 characters.' }, 400);
     }
 
-    let passcode_hash: string | null = null;
-    if (passcode && passcode.trim().length > 0) {
+    const updates: { passcode_hash?: string | null; passcode_hint?: string | null } = {};
+
+    if (clearPasscode === true) {
+      updates.passcode_hash = null;
+      updates.passcode_hint = null;
+    } else if (hasNewPasscode) {
       const { data: pepper, error: pepperError } = await adminClient.rpc('get_gallery_passcode_pepper');
       if (pepperError || typeof pepper !== 'string' || pepper.length < 32) {
         console.error('Gallery pepper could not be loaded from Vault:', pepperError?.message);
         return jsonResponse({ error: 'Gallery passcode security is not configured. Contact the studio.' }, 503);
       }
-      passcode_hash = await hashPasscode(passcode, pepper);
+      updates.passcode_hash = await hashPasscode(passcode, pepper);
+      updates.passcode_hint = typeof hint === 'string' && hint.trim() ? hint.trim().slice(0, 120) : null;
+    } else if (Object.prototype.hasOwnProperty.call(body, 'hint')) {
+      // An unchanged passcode can keep its hash while the owner edits only the hint.
+      updates.passcode_hint = typeof hint === 'string' && hint.trim() ? hint.trim().slice(0, 120) : null;
     }
 
-    const { error } = await adminClient
-      .from('albums')
-      .update({
-        passcode_hash,
-        passcode_hint: passcode_hash ? (hint ?? null) : null,
-      })
-      .eq('id', albumId);
+    let currentPasscodeHash: string | null = null;
+    if (Object.keys(updates).length > 0) {
+      const { data: updatedAlbum, error } = await adminClient
+        .from('albums')
+        .update(updates)
+        .eq('id', albumId)
+        .select('passcode_hash')
+        .maybeSingle();
+      if (error) return jsonResponse({ error: error.message }, 400);
+      if (!updatedAlbum) return jsonResponse({ error: 'Gallery not found' }, 404);
+      currentPasscodeHash = updatedAlbum.passcode_hash;
+    } else {
+      const { data: album, error } = await adminClient
+        .from('albums')
+        .select('passcode_hash')
+        .eq('id', albumId)
+        .maybeSingle();
+      if (error || !album) return jsonResponse({ error: 'Gallery not found' }, 404);
+      currentPasscodeHash = album.passcode_hash;
+    }
 
-    if (error) return jsonResponse({ error: error.message }, 400);
-
-    return jsonResponse({ success: true, hasPasscode: Boolean(passcode_hash) });
+    return jsonResponse({ success: true, hasPasscode: Boolean(currentPasscodeHash) });
   } catch (err) {
     return jsonResponse({ error: err instanceof Error ? err.message : 'Server error' }, 500);
   }
