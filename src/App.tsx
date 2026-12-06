@@ -26,6 +26,7 @@ import { GrievanceRedressalPage } from '@/pages/legal/GrievanceRedressalPage';
 
 // Client Portal
 import { PortalLoginPage } from '@/pages/portal/PortalLoginPage';
+import { SetPasswordPage } from '@/pages/auth/SetPasswordPage';
 import { PortalForgotPasswordPage } from '@/pages/portal/PortalForgotPasswordPage';
 import { PortalDashboardPage } from '@/pages/portal/PortalDashboardPage';
 import { PortalEventsPage } from '@/pages/portal/PortalEventsPage';
@@ -72,6 +73,9 @@ export function App() {
                 <Route path="/privacy-requests" element={<PrivacyRequestsPage />} />
                 <Route path="/grievance-redressal" element={<GrievanceRedressalPage />} />
               </Route>
+
+              {/* Invitation and password recovery completion */}
+              <Route path="/auth/set-password" element={<SetPasswordPage />} />
 
               {/* Client Portal Authentication */}
               <Route path="/portal/login" element={<PortalLoginPage />} />
