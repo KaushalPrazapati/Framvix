@@ -32,6 +32,8 @@ export function PortalGalleryDetailPage() {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [filterMode, setFilterMode] = useState<'ALL' | 'PHOTOS' | 'VIDEOS' | 'FAVOURITES'>('ALL');
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [downloadingAlbum, setDownloadingAlbum] = useState(false);
+  const [albumDownloadError, setAlbumDownloadError] = useState('');
 
   const fetchSignedUrls = useCallback(
     async (albumId: string, items: MediaAssetRow[], passcode: string) => {
@@ -147,13 +149,47 @@ export function PortalGalleryDetailPage() {
   };
 
   const handleDownloadAlbum = async () => {
-    if (!album?.allow_album_download) return;
-    const downloadable = media.filter((m) => m.allow_download);
-    for (const item of downloadable.slice(0, 10)) {
-      await handleDownload(
-        item,
-        album.allow_original_download && item.original_path ? 'download_original' : 'download_preview'
-      );
+    if (!supabase || !album?.allow_album_download || downloadingAlbum) return;
+    setAlbumDownloadError('');
+    setDownloadingAlbum(true);
+
+    try {
+      const { data, error } = await supabase.functions.invoke('download-album', {
+        body: { albumId: album.id, passcode: verifiedPasscode },
+      });
+
+      if (error) {
+        let message = error.message;
+        const context = (error as Error & { context?: Response }).context;
+        if (context instanceof Response) {
+          const payload = await context.clone().json().catch(() => null);
+          if (typeof payload?.error === 'string') message = payload.error;
+        }
+        throw new Error(message);
+      }
+
+      if (!(data instanceof Blob) || data.size === 0) {
+        throw new Error('The ZIP archive could not be prepared. Please retry or download individual files.');
+      }
+
+      const safeTitle = (album.title || 'FRAMVIX-gallery')
+        .normalize('NFKD')
+        .replace(/[^a-zA-Z0-9-_ ]/g, '')
+        .trim()
+        .replace(/\s+/g, '-')
+        .slice(0, 70) || 'FRAMVIX-gallery';
+      const objectUrl = URL.createObjectURL(data);
+      const anchor = document.createElement('a');
+      anchor.href = objectUrl;
+      anchor.download = `${safeTitle}-gallery.zip`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    } catch (error) {
+      setAlbumDownloadError(error instanceof Error ? error.message : 'Album download failed. Please retry.');
+    } finally {
+      setDownloadingAlbum(false);
     }
   };
 
@@ -254,17 +290,24 @@ export function PortalGalleryDetailPage() {
                 )}
               </div>
 
-              {album.allow_album_download && media.length > 0 && (
+              {album.allow_album_download && media.some((item) => item.allow_download) && (
                 <button
                   type="button"
+                  disabled={downloadingAlbum}
                   onClick={() => void handleDownloadAlbum()}
-                  className="inline-flex shrink-0 items-center gap-2 border border-copper bg-copper px-5 py-3 text-xs font-medium uppercase tracking-editorial text-void hover:bg-copper-soft"
+                  className="inline-flex shrink-0 items-center gap-2 border border-copper bg-copper px-5 py-3 text-xs font-medium uppercase tracking-editorial text-void hover:bg-copper-soft disabled:cursor-wait disabled:opacity-60"
                 >
                   <Download className="h-4 w-4" />
-                  <span>Download Album</span>
+                  <span>{downloadingAlbum ? 'Preparing ZIP…' : 'Download Album (.ZIP)'}</span>
                 </button>
               )}
             </div>
+
+            {albumDownloadError && (
+              <p role="alert" className="mt-4 rounded-xl border border-red-400/25 bg-red-400/[0.06] p-3 text-xs text-red-200">
+                {albumDownloadError}
+              </p>
+            )}
 
             {/* Honest Security Notice */}
             <div className="mt-6 flex items-start gap-3 border border-hairline bg-charcoal/40 p-4 text-xs text-muted">
