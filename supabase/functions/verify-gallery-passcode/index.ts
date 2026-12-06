@@ -10,7 +10,6 @@ Deno.serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-    const pepper = Deno.env.get('GALLERY_PASSCODE_PEPPER') ?? '';
 
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) return jsonResponse({ error: 'Unauthorized' }, 401);
@@ -67,7 +66,9 @@ Deno.serve(async (req) => {
     if (!album.passcode_hash) {
       return jsonResponse({ verified: true });
     }
-    if (pepper.length < 32) {
+    const { data: pepper, error: pepperError } = await adminClient.rpc('get_gallery_passcode_pepper');
+    if (pepperError || typeof pepper !== 'string' || pepper.length < 32) {
+      console.error('Gallery pepper could not be loaded from Vault:', pepperError?.message);
       return jsonResponse({ error: 'Gallery passcode security is not configured. Contact the studio.' }, 503);
     }
 
