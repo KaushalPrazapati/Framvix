@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Instagram, Lock, MapPin, Shield, Smartphone } from 'lucide-react';
+import { ArrowUpRight, Camera, Instagram, Lock, MapPin, Shield, Smartphone, Sparkles } from 'lucide-react';
 import { siteConfig } from '@/data/siteConfig';
 import { useConsent } from '@/contexts/ConsentContext';
 import { triggerInstallModal } from './PwaManager';
@@ -9,174 +9,90 @@ export function Footer() {
   const { openPreferencesModal } = useConsent();
 
   return (
-    <footer className="border-t border-hairline bg-void text-ivory">
-      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
-          {/* Brand Column */}
+    <footer className="fvx-footer relative overflow-hidden border-t border-white/[0.07] bg-[#08080b] text-[#f5f1eb]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_12%_0%,rgba(214,163,109,0.1),transparent_36rem)]" />
+      <div className="relative mx-auto max-w-[1440px] px-4 py-12 sm:px-7 sm:py-16 lg:px-10 lg:py-20">
+        <div className="mb-9 overflow-hidden rounded-[2rem] border border-[#d6a36d]/20 bg-[radial-gradient(ellipse_at_86%_50%,rgba(214,163,109,0.15),transparent_33%),linear-gradient(120deg,rgba(255,255,255,0.055),rgba(255,255,255,0.012))] p-6 sm:p-9 lg:flex lg:items-center lg:justify-between lg:gap-8 lg:p-11">
+          <div className="max-w-2xl">
+            <span className="fvx-kicker"><Sparkles className="h-3 w-3" /> Your story, beautifully told</span>
+            <h2 className="mt-4 font-serif text-3xl font-light leading-[1.02] tracking-tight text-white sm:text-4xl lg:text-5xl">
+              Some moments deserve to be kept forever.
+            </h2>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-white/50">
+              Tell us what you are celebrating. We will help you plan the photographs and films around it.
+            </p>
+          </div>
+          <Link to="/contact" className="fvx-button-primary mt-6 w-full sm:w-auto lg:mt-0">
+            Start a conversation <ArrowUpRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 gap-10 rounded-[2rem] border border-white/[0.07] bg-white/[0.018] p-6 sm:p-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-8 lg:p-10">
           <div className="lg:col-span-4">
-            <Link to="/" aria-label="FRAMVIX Studio Home" className="inline-block">
-              <img
-                src={siteConfig.assets.logoHorizontal}
-                alt="FRAMVIX Studio"
-                className="h-9 w-auto object-contain"
-              />
+            <Link to="/" aria-label="FRAMVIX Studio Home" className="inline-flex items-center gap-3">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#d6a36d]/25 bg-[#d6a36d]/[0.08]">
+                <Camera className="h-5 w-5 text-[#edc08d]" />
+              </span>
+              <img src={siteConfig.assets.logoHorizontal} alt="FRAMVIX Studio" className="h-8 w-auto object-contain" />
             </Link>
-            <p className="mt-5 font-serif text-xl font-light italic text-ivory/90">
+            <p className="mt-6 max-w-sm font-serif text-2xl font-light italic text-white/90">
               &ldquo;{siteConfig.secondaryTagline}&rdquo;
             </p>
-            <p className="mt-3 text-sm text-muted">Photography &amp; Cinematography</p>
-            <p className="mt-2 inline-flex items-center gap-2 text-xs uppercase tracking-editorial text-muted">
-              <MapPin className="h-3.5 w-3.5 text-copper" strokeWidth={1.5} />
+            <p className="mt-3 text-sm text-white/45">Wedding Photography &amp; Cinematography</p>
+            <p className="mt-3 inline-flex items-start gap-2 text-xs leading-5 text-white/45">
+              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#d6a36d]" />
               <span>{siteConfig.locationFull}</span>
             </p>
-
-            <div className="mt-6 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={triggerInstallModal}
-                className="inline-flex items-center gap-2 border border-hairline px-3.5 py-2 text-[11px] uppercase tracking-editorial text-ivory transition-colors hover:border-copper hover:text-copper"
-              >
-                <Smartphone className="h-3.5 w-3.5 text-copper" />
-                <span>Install FRAMVIX App</span>
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              <button type="button" onClick={triggerInstallModal} className="fvx-button-secondary !min-h-0 !px-4 !py-2.5 !text-[9px]">
+                <Smartphone className="h-3.5 w-3.5" /> Install app
               </button>
+              <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer" className="fvx-button-secondary !min-h-0 !px-4 !py-2.5 !text-[9px]">
+                <Instagram className="h-3.5 w-3.5" /> Instagram
+              </a>
             </div>
           </div>
 
-          {/* Navigation Column */}
           <div className="lg:col-span-2">
-            <h3 className="text-[11px] font-medium uppercase tracking-widest2 text-copper">
-              Explore
-            </h3>
-            <ul className="mt-5 space-y-3">
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#d6a36d]">Explore</h3>
+            <ul className="mt-5 space-y-3.5">
               {siteConfig.navigation.map((item) => (
                 <li key={item.path}>
-                  <Link
-                    to={item.path}
-                    className="text-sm text-muted transition-colors duration-300 hover:text-ivory"
-                  >
-                    {item.label}
-                  </Link>
+                  <Link to={item.path} className="text-sm text-white/50 transition-colors hover:text-[#edc08d]">{item.label}</Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Portals & Privacy Column */}
           <div className="lg:col-span-3">
-            <h3 className="text-[11px] font-medium uppercase tracking-widest2 text-copper">
-              Portal &amp; Privacy
-            </h3>
-            <ul className="mt-5 space-y-3 text-sm">
-              <li>
-                <Link
-                  to="/portal/login"
-                  className="inline-flex items-center gap-1.5 text-ivory/90 transition-colors hover:text-copper"
-                >
-                  <Lock className="h-3.5 w-3.5 text-copper" />
-                  <span>Client Gallery Portal</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/admin/login"
-                  className="text-muted transition-colors hover:text-ivory"
-                >
-                  Studio Admin
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/privacy-policy"
-                  className="text-muted transition-colors hover:text-ivory"
-                >
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/cookie-policy"
-                  className="text-muted transition-colors hover:text-ivory"
-                >
-                  Cookie Policy
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/privacy-center"
-                  className="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-ivory"
-                >
-                  <Shield className="h-3.5 w-3.5 text-copper/80" />
-                  <span>Privacy Center</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/privacy-requests"
-                  className="text-muted transition-colors hover:text-ivory"
-                >
-                  Data Principal Requests
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/grievance-redressal"
-                  className="text-muted transition-colors hover:text-ivory"
-                >
-                  Grievance Redressal
-                </Link>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={openPreferencesModal}
-                  className="text-left text-copper transition-colors hover:text-ivory"
-                >
-                  Cookie Preferences
-                </button>
-              </li>
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#d6a36d]">Client &amp; privacy</h3>
+            <ul className="mt-5 space-y-3.5 text-sm">
+              <li><Link to="/portal/login" className="inline-flex items-center gap-2 text-white/75 hover:text-[#edc08d]"><Lock className="h-3.5 w-3.5 text-[#d6a36d]" /> Client gallery portal</Link></li>
+              <li><Link to="/admin/login" className="text-white/45 hover:text-white">Studio admin</Link></li>
+              <li><Link to="/privacy-policy" className="text-white/45 hover:text-white">Privacy policy</Link></li>
+              <li><Link to="/cookie-policy" className="text-white/45 hover:text-white">Cookie policy</Link></li>
+              <li><Link to="/privacy-center" className="inline-flex items-center gap-2 text-white/45 hover:text-white"><Shield className="h-3.5 w-3.5 text-[#d6a36d]" /> Privacy center</Link></li>
+              <li><Link to="/privacy-requests" className="text-white/45 hover:text-white">Data requests</Link></li>
+              <li><Link to="/grievance-redressal" className="text-white/45 hover:text-white">Grievance redressal</Link></li>
+              <li><button type="button" onClick={openPreferencesModal} className="text-[#edc08d] hover:text-white">Cookie preferences</button></li>
             </ul>
           </div>
 
-          {/* Connect & Booking Column */}
           <div className="lg:col-span-3">
-            <h3 className="text-[11px] font-medium uppercase tracking-widest2 text-copper">
-              Inquiries &amp; Social
-            </h3>
-            <p className="mt-5 text-sm leading-relaxed text-muted">
-              Available for intimate celebrations and grand destination weddings in Patna and across
-              India.
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#d6a36d]">Let&apos;s connect</h3>
+            <p className="mt-5 text-sm leading-6 text-white/50">
+              Available for intimate celebrations, grand weddings and destination stories in Patna and across India.
             </p>
-
-            <div className="mt-6 flex flex-col items-start gap-3">
-              <Link
-                to="/contact"
-                className="inline-flex items-center gap-2 border border-copper px-5 py-3 text-xs font-medium uppercase tracking-editorial text-ivory transition-colors duration-300 hover:bg-copper hover:text-void"
-              >
-                <span>Tell Us About Your Event</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-
-              <a
-                href={siteConfig.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 border border-hairline px-4 py-2.5 text-xs uppercase tracking-editorial text-muted transition-colors duration-300 hover:border-copper/60 hover:text-ivory"
-              >
-                <Instagram className="h-3.5 w-3.5 text-copper" />
-                <span>{siteConfig.instagramHandle}</span>
-              </a>
-            </div>
+            <Link to="/contact" className="fvx-button-primary mt-6 w-full sm:w-auto">
+              Tell us about your event <ArrowUpRight className="h-4 w-4" />
+            </Link>
+            <p className="mt-4 text-xs text-white/35">{siteConfig.instagramHandle}</p>
           </div>
         </div>
 
-        {/* Bottom Copyright Bar */}
-        <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-hairline pt-8 text-xs text-muted sm:flex-row sm:items-center">
-          <p>
-            &copy; {currentYear} {siteConfig.brandName}. All rights reserved.
-          </p>
-          <p className="text-muted/80">
-            Founded by {siteConfig.founderHandle} · Patna, Bihar
-          </p>
+        <div className="mt-6 flex flex-col gap-3 px-1 text-[10px] font-medium uppercase tracking-[0.14em] text-white/30 sm:flex-row sm:items-center sm:justify-between">
+          <p>&copy; {currentYear} {siteConfig.brandName}. All rights reserved.</p>
+          <p>Made with care in {siteConfig.locationShort}</p>
         </div>
       </div>
     </footer>
