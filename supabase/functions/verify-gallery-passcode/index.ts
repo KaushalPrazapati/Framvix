@@ -10,7 +10,7 @@ Deno.serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-    const pepper = Deno.env.get('GALLERY_PASSCODE_PEPPER') ?? 'framvix-default-pepper-change-me';
+    const pepper = Deno.env.get('GALLERY_PASSCODE_PEPPER') ?? '';
 
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) return jsonResponse({ error: 'Unauthorized' }, 401);
@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
 
     const { data: album } = await adminClient
       .from('albums')
-      .select('id, passcode_hash, is_published, projects(client_id)')
+      .select('id, passcode_hash, is_published, expires_at, projects(client_id)')
       .eq('id', albumId)
       .single();
 
@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
         .select('id, access_enabled')
         .eq('user_id', userData.user.id)
         .single();
-      if (!clientRow?.access_enabled || !album.is_published) {
+      if (!clientRow?.access_enabled || !album.is_published || (album.expires_at && new Date(album.expires_at) <= new Date())) {
         return jsonResponse({ error: 'Forbidden' }, 403);
       }
       const { data: perm } = await adminClient
@@ -62,6 +62,9 @@ Deno.serve(async (req) => {
 
     if (!album.passcode_hash) {
       return jsonResponse({ verified: true });
+    }
+    if (pepper.length < 32) {
+      return jsonResponse({ error: 'Gallery passcode security is not configured. Contact the studio.' }, 503);
     }
 
     const candidateHash = await hashPasscode(passcode, pepper);
