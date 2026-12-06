@@ -69,7 +69,7 @@ Do not make these buckets public. Private media URLs are created by the authenti
 
 ### Edge Functions
 
-All five are deployed with JWT verification:
+All six are deployed with JWT verification:
 
 - `invite-client`
 - `toggle-client-access`
@@ -127,7 +127,7 @@ Configure production Vercel environment variables with the same public Supabase 
 ## Current product follow-ups
 
 - Admin-created projects are not automatically converted into public portfolio/story content yet; public entries still use typed content data.
-- A true server-generated ZIP album export is not implemented; current album download behaviour initiates individual authorized downloads.
+- Album ZIP export is generated as a streamed archive with a 200 MB / 200-file cap. Larger galleries should use individual downloads or a separate studio export.
 - Real client accounts and media need to be supplied before end-to-end gallery delivery testing.
 - Test client-vs-client isolation and file access with two real invited accounts before launch.
 
