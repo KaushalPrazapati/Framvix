@@ -10,7 +10,7 @@ Deno.serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-    const pepper = Deno.env.get('GALLERY_PASSCODE_PEPPER') ?? 'framvix-default-pepper-change-me';
+    const pepper = Deno.env.get('GALLERY_PASSCODE_PEPPER') ?? '';
 
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
@@ -113,6 +113,9 @@ Deno.serve(async (req) => {
 
       // Optional extra gallery passcode check
       if (album.passcode_hash) {
+        if (pepper.length < 32) {
+          return jsonResponse({ error: 'Gallery passcode security is not configured. Contact the studio.' }, 503);
+        }
         const provided = passcode || req.headers.get('x-gallery-passcode') || '';
         const providedHash = await hashPasscode(provided, pepper);
         if (!provided || providedHash !== album.passcode_hash) {
