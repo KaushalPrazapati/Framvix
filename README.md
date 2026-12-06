@@ -74,6 +74,7 @@ All five are deployed with JWT verification:
 - `invite-client`
 - `toggle-client-access`
 - `sign-media-url`
+- `download-album`
 - `set-gallery-passcode`
 - `verify-gallery-passcode`
 
