@@ -214,6 +214,10 @@ export interface PublicationPermissionRow {
   identifiable_guests_present: boolean;
   minor_or_guardian_consent_confirmed: boolean;
   guardian_notes: string | null;
+  minors_present: boolean;
+  consent_method: 'SIGNED_FORM' | 'EMAIL' | 'WHATSAPP' | 'WRITTEN_MESSAGE' | 'OFFLINE_RECORD';
+  consent_confirmed_at: string | null;
+  permission_notes: string | null;
   policy_version: string;
   updated_at: string;
 }
