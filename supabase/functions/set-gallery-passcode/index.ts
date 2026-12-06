@@ -41,6 +41,12 @@ Deno.serve(async (req) => {
 
     const { albumId, passcode, hint } = await req.json();
     if (!albumId) return jsonResponse({ error: 'albumId is required' }, 400);
+    if (passcode && typeof passcode === 'string' && passcode.trim().length > 0 && passcode.trim().length < 8) {
+      return jsonResponse({ error: 'Gallery passcodes must contain at least 8 characters.' }, 400);
+    }
+    if (passcode && typeof passcode === 'string' && passcode.trim().length > 128) {
+      return jsonResponse({ error: 'Gallery passcodes cannot exceed 128 characters.' }, 400);
+    }
 
     let passcode_hash: string | null = null;
     if (passcode && passcode.trim().length > 0) {
