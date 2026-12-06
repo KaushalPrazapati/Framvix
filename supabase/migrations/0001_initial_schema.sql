@@ -601,15 +601,9 @@ BEGIN
   )
   ON CONFLICT (id) DO NOTHING;
 
+  -- Authorization roles are server-managed. User-editable user_metadata is never trusted.
   INSERT INTO public.user_roles (user_id, role)
-  VALUES (
-    NEW.id,
-    CASE
-      WHEN UPPER(COALESCE(NEW.raw_user_meta_data ->> 'role', 'CLIENT')) IN ('ADMIN', 'STAFF', 'CLIENT')
-        THEN UPPER(NEW.raw_user_meta_data ->> 'role')
-      ELSE 'CLIENT'
-    END
-  )
+  VALUES (NEW.id, 'CLIENT')
   ON CONFLICT (user_id) DO NOTHING;
 
   INSERT INTO public.notification_preferences (user_id)
@@ -619,6 +613,28 @@ BEGIN
   RETURN NEW;
 END;
 $$;
+
+-- Invitation-only accounts: an auth.users row without invited_at is a public signup
+-- or other unapproved creation path and is rejected at the database boundary.
+CREATE OR REPLACE FUNCTION public.require_invited_auth_user()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $
+BEGIN
+  IF NEW.invited_at IS NULL THEN
+    RAISE EXCEPTION 'FRAMVIX Studio accounts are invitation-only.'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END;
+$;
+
+DROP TRIGGER IF EXISTS require_invited_auth_user ON auth.users;
+CREATE TRIGGER require_invited_auth_user
+  BEFORE INSERT ON auth.users
+  FOR EACH ROW EXECUTE FUNCTION public.require_invited_auth_user();
 
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
