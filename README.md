@@ -44,7 +44,7 @@ The public key is designed for browser use; Row Level Security is the data bound
 
 ### Database
 
-The current project has 11 applied migrations:
+The current project has 12 applied migrations:
 
 1. `0001_initial_schema`
 2. `0002_rls_policies`
@@ -57,6 +57,7 @@ The current project has 11 applied migrations:
 9. `0009_auth_invitation_compatibility`
 10. `0010_vault_gallery_passcode_pepper`
 11. `0011_future_proof_media_favourite_guard`
+12. `0012_consent_aware_public_stories`
 
 All 22 public application tables have RLS enabled.
 
@@ -69,7 +70,7 @@ Do not make these buckets public. Private media URLs are created by the authenti
 
 ### Edge Functions
 
-All six are deployed with JWT verification:
+Six private/admin functions are deployed with JWT verification:
 
 - `invite-client`
 - `toggle-client-access`
@@ -77,6 +78,8 @@ All six are deployed with JWT verification:
 - `download-album`
 - `set-gallery-passcode`
 - `verify-gallery-passcode`
+
+The public `public-wedding-stories` function has JWT verification disabled by design. It returns only projects explicitly marked public and media covered by an album-scoped website-publication permission, with short-lived signed preview URLs. It omits client contact details and original media paths.
 
 The gallery passcode pepper is generated inside Postgres and stored encrypted in Supabase Vault under `framvix_gallery_passcode_pepper`. It is read only by the service-role-only `get_gallery_passcode_pepper()` RPC. Passcodes are hashed using HMAC-SHA-256, checked with a constant-time comparison, and must be 8–128 characters. Do not copy the pepper to the frontend, repository, or chat.
 
@@ -126,7 +129,10 @@ Configure production Vercel environment variables with the same public Supabase 
 
 ## Current product follow-ups
 
-- Admin-created projects are not automatically converted into public portfolio/story content yet; public entries still use typed content data.
+- Admin projects can publish a separate public wedding story at `/stories/project/:slug`. A story appears only when the project is explicitly published and at least one curated album has a recorded website-publication permission for the linked client.
+- Public story media comes from a curated album-level approval. Use a dedicated album containing only selected frames approved for website display; do not enable public permission on an entire private delivery album unless every included item is approved.
+- Gallery Settings records the evidence method and a studio attestation timestamp. The timestamp records when the studio entered the permission in Admin; it is not proof that the client actually consented. Retain the signed form/email/WhatsApp evidence separately.
+- Albums containing minors are excluded from public output unless guardian permission is confirmed. Individual media-level permissions, when present, override the album-level approval.
 - Album ZIP export is generated as a streamed archive with a 200 MB / 200-file cap. Larger galleries should use individual downloads or a separate studio export.
 - Real client accounts and media need to be supplied before end-to-end gallery delivery testing.
 - Test client-vs-client isolation and file access with two real invited accounts before launch.
