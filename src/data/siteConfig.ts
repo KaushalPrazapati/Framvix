@@ -26,12 +26,6 @@ export const siteConfig = {
     logoHorizontal: '/brand/framvix-logo-horizontal.png',
     markDark: '/brand/framvix-mark-dark.jpg',
     markLight: '/brand/framvix-mark-light.jpg',
-    heroPoster: '/media/placeholders/hero-wedding.jpg',
-    /**
-     * Optional looping background video for the Hero section.
-     * Plays silently where supported; falls back cleanly to heroPoster.
-     */
-    heroVideoUrl: '/media/placeholders/framvix-hero-reel.mp4',
   },
 
   /**
