@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, Play } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { CinematicHero } from '@/components/CinematicHero';
 import { SectionHeading } from '@/components/SectionHeading';
+import { EditorialImage } from '@/components/EditorialImage';
 import { ProjectCard } from '@/components/ProjectCard';
 import { StoryCard } from '@/components/StoryCard';
 import { BookingCTA } from '@/components/BookingCTA';
