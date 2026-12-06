@@ -1,6 +1,6 @@
 // @ts-nocheck — Deno Supabase Edge Function runtime
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { corsHeaders, hashPasscode, jsonResponse } from '../_shared/cors.ts';
+import { corsHeaders, constantTimeEqual, hashPasscode, jsonResponse } from '../_shared/cors.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -22,6 +22,9 @@ Deno.serve(async (req) => {
     const { albumId, passcode } = await req.json();
     if (!albumId || !passcode) {
       return jsonResponse({ error: 'albumId and passcode are required' }, 400);
+    }
+    if (typeof passcode !== 'string' || passcode.trim().length < 8 || passcode.trim().length > 128) {
+      return jsonResponse({ error: 'Invalid gallery passcode.' }, 400);
     }
 
     const { data: album } = await adminClient
@@ -73,7 +76,7 @@ Deno.serve(async (req) => {
     }
 
     const candidateHash = await hashPasscode(passcode, pepper);
-    if (candidateHash !== album.passcode_hash) {
+    if (!constantTimeEqual(candidateHash, album.passcode_hash)) {
       return jsonResponse({ verified: false, error: 'Incorrect passcode' }, 403);
     }
 
