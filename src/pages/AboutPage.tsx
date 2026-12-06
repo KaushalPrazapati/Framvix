@@ -34,7 +34,7 @@ export function AboutPage() {
                   observe with sensitivity, guide gently when needed, and craft photographs and
                   films that stay emotionally true decades from the day they were made.
                 </p>
-                <div className="mt-7 flex flex-wrap items-center gap-6 border-t border-hairline pt-6 text-xs uppercase tracking-editorial text-muted">
+                <div className="mt-7 flex flex-wrap items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.025] px-4 py-4 text-xs uppercase tracking-editorial text-muted">
                   <span className="inline-flex items-center gap-2">
                     <MapPin className="h-4 w-4 text-copper" />
                     {siteConfig.locationFull}
@@ -59,8 +59,8 @@ export function AboutPage() {
       <section className="border-t border-hairline bg-charcoal/40 py-20 sm:py-28">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-3 lg:gap-12">
-            <Reveal>
-              <span className="text-[11px] uppercase tracking-widest2 text-copper">
+            <Reveal className="fvx-surface h-full p-6 sm:p-8">
+              <span className="fvx-kicker">
                 Creative Philosophy
               </span>
               <h2 className="mt-3 font-serif text-3xl font-light text-ivory">
@@ -73,8 +73,8 @@ export function AboutPage() {
               </p>
             </Reveal>
 
-            <Reveal delay={0.08}>
-              <span className="text-[11px] uppercase tracking-widest2 text-copper">
+            <Reveal delay={0.08} className="fvx-surface h-full p-6 sm:p-8">
+              <span className="fvx-kicker">
                 Photography Approach
               </span>
               <h2 className="mt-3 font-serif text-3xl font-light text-ivory">
@@ -87,8 +87,8 @@ export function AboutPage() {
               </p>
             </Reveal>
 
-            <Reveal delay={0.16}>
-              <span className="text-[11px] uppercase tracking-widest2 text-copper">
+            <Reveal delay={0.16} className="fvx-surface h-full p-6 sm:p-8">
+              <span className="fvx-kicker">
                 Cinematography Approach
               </span>
               <h2 className="mt-3 font-serif text-3xl font-light text-ivory">
@@ -110,11 +110,11 @@ export function AboutPage() {
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <Reveal>
-                <div className="border border-hairline bg-charcoal p-6 sm:p-10">
+                <div className="fvx-surface p-6 sm:p-10">
                   <img
                     src={siteConfig.assets.markDark}
                     alt="FRAMVIX Studio monogram emblem"
-                    className="mx-auto aspect-square w-full max-w-[300px] object-cover"
+                    className="mx-auto aspect-square w-full max-w-[300px] rounded-[1.5rem] object-contain"
                   />
                 </div>
               </Reveal>
