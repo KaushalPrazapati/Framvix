@@ -1,9 +1,8 @@
 /**
  * FRAMVIX Studio — Legal & DPDP Privacy Configuration
  * ---------------------------------------------------
- * All placeholder values enclosed in brackets must be replaced by the
- * studio owner before commercial production launch.
- * Never invent registration numbers, legal entities, or appointed DPOs.
+ * Business identity and grievance contact details are intentionally blank until
+ * supplied by the studio owner. Never invent legal entities or appointed officers.
  */
 
 export const legalConfig = {
@@ -15,16 +14,16 @@ export const legalConfig = {
   businessEntity: {
     studioName: 'FRAMVIX Studio',
     operatingBase: 'Patna, Bihar, India',
-    registeredLegalName: '[To be completed by studio owner — legal business/proprietorship name]',
-    registeredAddress: '[To be completed by studio owner — official business address, Patna, Bihar, India]',
-    registrationNote: '[Optional GSTIN / Udyam / business registration if applicable]',
+    registeredLegalName: '',
+    registeredAddress: '',
+    registrationNote: '',
   },
 
   grievanceContact: {
     contactTitle: 'Privacy & Grievance Contact (Studio Owner / Designated Representative)',
-    contactPerson: '[To be designated by studio owner]',
-    contactEmail: '[Configure dedicated privacy/grievance email in site settings]',
-    contactPhone: '[Configure dedicated grievance phone/WhatsApp if applicable]',
+    contactPerson: '',
+    contactEmail: '',
+    contactPhone: '',
     expectedAcknowledgement: 'Within 72 hours of receiving a complete submission',
     expectedResolution:
       'Reasonable turnaround aligned with applicable Indian timelines once operational rules take effect',
