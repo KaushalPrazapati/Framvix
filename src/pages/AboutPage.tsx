@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, Instagram, MapPin } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { SectionHeading } from '@/components/SectionHeading';
-import { EditorialImage } from '@/components/EditorialImage';
 import { BookingCTA } from '@/components/BookingCTA';
 import { Reveal } from '@/components/Reveal';
 import { siteConfig } from '@/data/siteConfig';
@@ -46,13 +45,10 @@ export function AboutPage() {
 
             <div className="lg:col-span-6">
               <Reveal delay={0.15}>
-                <EditorialImage
-                  src="/media/placeholders/studio-bts.jpg"
-                  alt="Wedding cinematographer with cinema rig inside a heritage stone colonnade"
-                  aspect="portrait"
-                  priority
-                  className="border border-hairline"
-                />
+                <div className="relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[radial-gradient(circle_at_50%_35%,rgba(214,163,109,0.16),transparent_55%),linear-gradient(145deg,#19181c,#09090c)] p-8">
+                  <div aria-hidden="true" className="absolute inset-5 rounded-[1.5rem] border border-white/[0.07]" />
+                  <img src={siteConfig.assets.markDark} alt="FRAMVIX Studio brand mark" className="relative z-10 h-52 w-52 rounded-2xl object-contain shadow-2xl sm:h-64 sm:w-64" />
+                </div>
               </Reveal>
             </div>
           </div>
