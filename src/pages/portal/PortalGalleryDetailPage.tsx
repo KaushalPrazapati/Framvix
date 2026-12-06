@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { PortalLayout } from '@/components/portal/PortalLayout';
+import { siteConfig } from '@/data/siteConfig';
 import { Lightbox, type LightboxItem } from '@/components/Lightbox';
 import { VideoPlayer } from '@/components/VideoPlayer';
 import { supabase } from '@/lib/supabase';
@@ -312,7 +313,7 @@ export function PortalGalleryDetailPage() {
                       {item.media_type === 'VIDEO' ? (
                         <VideoPlayer
                           title={item.title || 'Wedding Film'}
-                          poster="/media/placeholders/wedding-varmala.jpg"
+                          poster={siteConfig.assets.markDark}
                           videoUrl={signedUrl}
                           sourceType={signedUrl ? 'mp4' : 'pending'}
                         />
