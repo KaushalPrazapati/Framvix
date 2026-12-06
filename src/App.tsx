@@ -12,6 +12,7 @@ import { HomePage } from '@/pages/HomePage';
 import { WorkPage } from '@/pages/WorkPage';
 import { StoriesPage } from '@/pages/StoriesPage';
 import { StoryDetailPage } from '@/pages/StoryDetailPage';
+import { PublicProjectStoryPage } from '@/pages/PublicProjectStoryPage';
 import { FilmsPage } from '@/pages/FilmsPage';
 import { AboutPage } from '@/pages/AboutPage';
 import { ContactPage } from '@/pages/ContactPage';
@@ -62,6 +63,7 @@ export function App() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/work" element={<WorkPage />} />
                 <Route path="/stories" element={<StoriesPage />} />
+                <Route path="/stories/project/:slug" element={<PublicProjectStoryPage />} />
                 <Route path="/stories/:slug" element={<StoryDetailPage />} />
                 <Route path="/films" element={<FilmsPage />} />
                 <Route path="/about" element={<AboutPage />} />
