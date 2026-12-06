@@ -34,8 +34,8 @@ export function PortalForgotPasswordPage() {
         path="/portal/forgot-password"
       />
 
-      <div className="flex min-h-screen flex-col items-center justify-center bg-void px-5 py-16">
-        <Link to="/" className="mb-8">
+      <div className="fvx-auth-page flex min-h-screen flex-col items-center justify-center px-5 py-16">
+        <Link to="/" className="fvx-auth-logo mb-8">
           <img
             src={siteConfig.assets.logoHorizontal}
             alt="FRAMVIX Studio"
@@ -43,7 +43,7 @@ export function PortalForgotPasswordPage() {
           />
         </Link>
 
-        <div className="w-full max-w-md border border-hairline bg-charcoal/70 p-7 sm:p-10">
+        <div className="fvx-auth-card mt-2 w-full max-w-md">
           <span className="text-[11px] uppercase tracking-widest2 text-copper">
             Account Recovery
           </span>
