@@ -19,11 +19,14 @@ Deno.serve(async (req) => {
     const { data: callerData } = await adminClient.auth.getUser(jwt);
     if (!callerData.user) return jsonResponse({ error: 'Invalid session' }, 401);
 
-    const { data: callerRole } = await adminClient
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', callerData.user.id)
-      .single();
+    const [{ data: callerProfile }, { data: callerRole }] = await Promise.all([
+      adminClient.from('profiles').select('account_status').eq('id', callerData.user.id).single(),
+      adminClient.from('user_roles').select('role').eq('user_id', callerData.user.id).single(),
+    ]);
+
+    if (!callerProfile || callerProfile.account_status !== 'ACTIVE') {
+      return jsonResponse({ error: 'Account access is disabled' }, 403);
+    }
 
     if (!callerRole || callerRole.role !== 'ADMIN') {
       return jsonResponse({ error: 'Only Admins may revoke or restore user access' }, 403);
