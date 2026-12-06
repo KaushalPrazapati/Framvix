@@ -205,7 +205,9 @@ export function AdminGalleriesPage() {
         minors_present: minorsPresent,
         minor_or_guardian_consent_confirmed: guardianConsentConfirmed,
         consent_method: consentMethod,
-        consent_confirmed_at: allowWebsitePublication ? new Date().toISOString() : null,
+        consent_confirmed_at: allowWebsitePublication
+          ? publicationPermissions.find((permission) => permission.album_id === albumId && permission.client_id === projectClientId)?.consent_confirmed_at ?? new Date().toISOString()
+          : null,
         permission_notes: permissionNotes.trim() || null,
         policy_version: '1.0',
         updated_by: user?.id ?? null,
