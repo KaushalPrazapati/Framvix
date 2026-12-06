@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { SEO } from '@/components/SEO';
+import { Camera, ArrowUpRight } from 'lucide-react';
 import { SectionHeading } from '@/components/SectionHeading';
 import { CategoryFilter } from '@/components/CategoryFilter';
 import { GalleryGrid } from '@/components/GalleryGrid';
@@ -37,10 +38,11 @@ export function WorkPage() {
     }
   };
 
+  const authenticFrames = portfolioFrames.filter((frame) => !frame.isPlaceholder && !frame.src.includes('/media/placeholders/'));
   const filteredFrames = useMemo(() => {
-    if (activeCategory === 'All') return portfolioFrames;
-    return portfolioFrames.filter((frame) => frame.category === activeCategory);
-  }, [activeCategory]);
+    if (activeCategory === 'All') return authenticFrames;
+    return authenticFrames.filter((frame) => frame.category === activeCategory);
+  }, [activeCategory, authenticFrames]);
 
   return (
     <>
@@ -76,7 +78,18 @@ export function WorkPage() {
           </div>
 
           <div className="mt-10">
-            <GalleryGrid frames={filteredFrames} onOpenLightbox={(idx) => setLightboxIndex(idx)} />
+            {filteredFrames.length > 0 ? (
+              <GalleryGrid frames={filteredFrames} onOpenLightbox={(idx) => setLightboxIndex(idx)} />
+            ) : (
+              <div className="fvx-empty-state">
+                <div className="max-w-lg">
+                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#d6a36d]/20 bg-[#d6a36d]/[0.08] text-[#e6b987]"><Camera className="h-6 w-6" /></span>
+                  <h2 className="mt-5 font-serif text-3xl font-light text-white sm:text-4xl">The next frame is being prepared.</h2>
+                  <p className="mt-3 text-sm leading-relaxed text-white/50">We publish only real FRAMVIX assignments here. New photographs will appear as soon as the studio curates its next collection.</p>
+                  <a href="/contact" className="fvx-button-secondary mt-6">Plan a shoot <ArrowUpRight className="h-4 w-4" /></a>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
