@@ -51,8 +51,8 @@ export function PortalLoginPage() {
         path="/portal/login"
       />
 
-      <div className="flex min-h-screen flex-col items-center justify-center bg-void px-5 py-16">
-        <Link to="/" className="mb-8">
+      <div className="fvx-auth-page flex min-h-screen flex-col items-center justify-center px-5 py-16">
+        <Link to="/" className="fvx-auth-logo mb-8">
           <img
             src={siteConfig.assets.logoHorizontal}
             alt="FRAMVIX Studio"
@@ -60,7 +60,7 @@ export function PortalLoginPage() {
           />
         </Link>
 
-        <div className="w-full max-w-md border border-hairline bg-charcoal/70 p-7 sm:p-10">
+        <div className="fvx-auth-card mt-2 w-full max-w-md">
           <div className="flex items-center gap-2 text-[11px] uppercase tracking-widest2 text-copper">
             <Lock className="h-3.5 w-3.5" />
             <span>Private Client Portal</span>
