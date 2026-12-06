@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, BookOpen } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { SectionHeading } from '@/components/SectionHeading';
 import { CategoryFilter } from '@/components/CategoryFilter';
@@ -11,17 +11,19 @@ import { Reveal } from '@/components/Reveal';
 import { weddingStories } from '@/data/stories';
 
 export function StoriesPage() {
+  const publishedStories = weddingStories.filter((story) => !story.isSampleShowcase && !story.coverImage.includes('/media/placeholders/'));
+
   const categories = useMemo(() => {
-    const unique = Array.from(new Set(weddingStories.map((s) => s.category)));
+    const unique = Array.from(new Set(publishedStories.map((s) => s.category)));
     return ['All', ...unique] as const;
-  }, []);
+  }, [publishedStories]);
 
   const [activeCategory, setActiveCategory] = useState<string>('All');
 
   const filteredStories = useMemo(() => {
-    if (activeCategory === 'All') return weddingStories;
-    return weddingStories.filter((story) => story.category === activeCategory);
-  }, [activeCategory]);
+    if (activeCategory === 'All') return publishedStories;
+    return publishedStories.filter((story) => story.category === activeCategory);
+  }, [activeCategory, publishedStories]);
 
   const featuredLead = filteredStories[0];
   const remainingStories = filteredStories.slice(1);
@@ -51,7 +53,7 @@ export function StoriesPage() {
             />
           </div>
 
-          {featuredLead && (
+          {featuredLead ? (
             <Reveal className="mt-12">
               <article className="group grid grid-cols-1 overflow-hidden border border-hairline bg-charcoal/50 lg:grid-cols-12">
                 <Link
@@ -119,6 +121,16 @@ export function StoriesPage() {
                   <StoryCard story={story} aspect="landscape" className="h-full" />
                 </Reveal>
               ))}
+            </div>
+          )}
+          {!featuredLead && (
+            <div className="mt-12 fvx-empty-state">
+              <div className="max-w-lg">
+                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#d6a36d]/20 bg-[#d6a36d]/[0.08] text-[#e6b987]"><BookOpen className="h-6 w-6" /></span>
+                <h2 className="mt-5 font-serif text-3xl font-light text-white sm:text-4xl">Stories worth sharing, soon.</h2>
+                <p className="mt-3 text-sm leading-relaxed text-white/50">This journal is reserved for real couples and real celebrations captured by FRAMVIX Studio. We are preparing the first stories for publication.</p>
+                <Link to="/contact" className="fvx-button-secondary mt-6">Start your story <ArrowUpRight className="h-4 w-4" /></Link>
+              </div>
             </div>
           )}
         </div>
