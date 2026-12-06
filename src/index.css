@@ -233,3 +233,343 @@
 .portal-content button:not(:disabled):active {
   transform: scale(0.985);
 }
+
+
+/* ==========================================================================
+   FRAMVIX DESIGN SYSTEM — site-wide responsive surfaces
+   Theme reference: deep ink, champagne light, soft halos and rounded frames.
+   ========================================================================== */
+
+.fvx-public-shell {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 5% 7%, rgba(168, 112, 68, 0.075), transparent 34rem),
+    radial-gradient(ellipse at 95% 34%, rgba(94, 76, 108, 0.06), transparent 38rem),
+    #09090c;
+}
+
+.fvx-public-shell main {
+  min-width: 0;
+}
+
+.fvx-public-shell main section[class*="bg-void"],
+.fvx-public-shell main section[class*="bg-charcoal"] {
+  background-color: transparent;
+  background-image:
+    radial-gradient(ellipse at 90% 0%, rgba(214, 163, 109, 0.035), transparent 30rem),
+    linear-gradient(180deg, rgba(255,255,255,0.008), rgba(255,255,255,0));
+}
+
+.fvx-public-shell main section[class*="border-t"] {
+  border-top-color: rgba(255,255,255,0.065);
+}
+
+.fvx-public-shell main section[class*="border-b"] {
+  border-bottom-color: rgba(255,255,255,0.075);
+}
+
+.fvx-public-shell main article[class*="border"],
+.fvx-public-shell main figure[class*="border"],
+.fvx-public-shell main form[class*="border"],
+.fvx-public-shell main [class*="border-hairline"][class*="bg-charcoal"] {
+  border-color: rgba(255,255,255,0.085);
+  border-radius: 1.35rem;
+  box-shadow: 0 18px 58px rgba(0,0,0,0.14);
+}
+
+.fvx-public-shell main figure {
+  overflow: hidden;
+}
+
+.fvx-public-shell main article img,
+.fvx-public-shell main figure img {
+  border-radius: inherit;
+}
+
+.fvx-public-shell main a[class*="border-copper"],
+.fvx-public-shell main button[class*="border-copper"],
+.fvx-public-shell main a[class*="bg-copper"],
+.fvx-public-shell main button[class*="bg-copper"] {
+  border-radius: 999px;
+}
+
+.fvx-public-shell main a[class*="border-hairline"][class*="px-"],
+.fvx-public-shell main button[class*="border-hairline"][class*="px-"] {
+  border-radius: 999px;
+}
+
+.fvx-public-shell main input:not([type="checkbox"]):not([type="radio"]),
+.fvx-public-shell main textarea,
+.fvx-public-shell main select {
+  min-height: 2.9rem;
+  border: 1px solid rgba(255,255,255,0.105);
+  border-radius: 0.9rem;
+  background-color: rgba(5,5,8,0.64);
+  color: #f5f1eb;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.fvx-public-shell main input:focus,
+.fvx-public-shell main textarea:focus,
+.fvx-public-shell main select:focus {
+  border-color: rgba(214,163,109,0.72);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(214,163,109,0.1);
+}
+
+.fvx-public-shell main input::placeholder,
+.fvx-public-shell main textarea::placeholder {
+  color: rgba(245,241,235,0.34);
+}
+
+.fvx-public-shell main input[type="checkbox"],
+.fvx-public-shell main input[type="radio"] {
+  accent-color: #d6a36d;
+}
+
+.fvx-public-shell main label {
+  line-height: 1.5;
+}
+
+.fvx-public-shell main img {
+  max-width: 100%;
+}
+
+.fvx-public-shell main video,
+.fvx-public-shell main iframe {
+  max-width: 100%;
+  border-radius: 1.25rem;
+}
+
+.fvx-public-shell main .fvx-empty-state {
+  border-color: rgba(255,255,255,0.13);
+  border-radius: 1.75rem;
+}
+
+.fvx-footer a,
+.fvx-footer button {
+  transition: color 180ms ease, border-color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+
+.fvx-footer a:focus-visible,
+.fvx-footer button:focus-visible {
+  outline: 2px solid #edc08d;
+  outline-offset: 4px;
+}
+
+/* Admin and client workspaces share the same rounded visual language. */
+.admin-content,
+.portal-content {
+  min-width: 0;
+}
+
+.admin-content article,
+.admin-content fieldset,
+.admin-content form[class*="border"],
+.admin-content [class*="border-hairline"][class*="bg-charcoal"],
+.admin-content [class*="border-hairline"][class*="bg-void"],
+.portal-content article,
+.portal-content form[class*="border"],
+.portal-content [class*="border-hairline"][class*="bg-charcoal"],
+.portal-content [class*="border-hairline"][class*="bg-void"] {
+  border-color: rgba(255,255,255,0.085);
+  border-radius: 1.25rem;
+  background-image: linear-gradient(145deg, rgba(255,255,255,0.035), rgba(255,255,255,0.012));
+  box-shadow: 0 16px 48px rgba(0,0,0,0.13);
+}
+
+.admin-content input:not([type="checkbox"]):not([type="radio"]),
+.admin-content textarea,
+.admin-content select,
+.portal-content input:not([type="checkbox"]):not([type="radio"]),
+.portal-content textarea,
+.portal-content select {
+  min-height: 2.85rem;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 0.85rem;
+  background: rgba(5,5,8,0.62);
+  color: #f5f1eb;
+}
+
+.admin-content input:focus,
+.admin-content textarea:focus,
+.admin-content select:focus,
+.portal-content input:focus,
+.portal-content textarea:focus,
+.portal-content select:focus {
+  border-color: rgba(214,163,109,0.7);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(214,163,109,0.1);
+}
+
+.admin-content button[class*="bg-copper"],
+.admin-content button[class*="border-copper"],
+.portal-content button[class*="bg-copper"],
+.portal-content button[class*="border-copper"] {
+  border-radius: 999px;
+}
+
+.admin-content button:not(:disabled),
+.portal-content button:not(:disabled) {
+  transition: transform 180ms var(--fvx-ease), border-color 180ms ease, background 180ms ease;
+}
+
+.admin-content button:not(:disabled):active,
+.portal-content button:not(:disabled):active {
+  transform: scale(0.985);
+}
+
+.admin-content table,
+.portal-content table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.admin-content th,
+.portal-content th {
+  color: rgba(245,241,235,0.48);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.admin-content td,
+.admin-content th,
+.portal-content td,
+.portal-content th {
+  border-color: rgba(255,255,255,0.075);
+}
+
+.fvx-auth-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(214,163,109,0.14), transparent 35rem),
+    radial-gradient(ellipse at 100% 85%, rgba(92,75,112,0.1), transparent 28rem),
+    #09090c;
+}
+
+.fvx-auth-page::before,
+.fvx-auth-page::after {
+  position: absolute;
+  z-index: -1;
+  width: min(72vw, 34rem);
+  aspect-ratio: 1;
+  border: 1px solid rgba(214,163,109,0.1);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.fvx-auth-page::before {
+  top: -22rem;
+  right: -14rem;
+  box-shadow: 0 0 0 3rem rgba(214,163,109,0.018), 0 0 0 7rem rgba(214,163,109,0.012);
+}
+
+.fvx-auth-page::after {
+  bottom: -25rem;
+  left: -17rem;
+  box-shadow: 0 0 0 3rem rgba(214,163,109,0.018), 0 0 0 7rem rgba(214,163,109,0.012);
+}
+
+.fvx-auth-card {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.105);
+  border-radius: 2rem;
+  background: linear-gradient(145deg, rgba(28,27,32,0.92), rgba(13,13,17,0.96));
+  padding: clamp(1.35rem, 5vw, 2.6rem);
+  box-shadow: 0 28px 100px rgba(0,0,0,0.38);
+  backdrop-filter: blur(24px);
+}
+
+.fvx-auth-card input {
+  min-height: 3.15rem;
+  border-radius: 0.9rem;
+  background: rgba(5,5,8,0.72);
+}
+
+.fvx-auth-card button[type="submit"] {
+  min-height: 3.2rem;
+  border-radius: 999px;
+}
+
+.fvx-auth-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(214,163,109,0.18);
+  border-radius: 1.25rem;
+  background: rgba(214,163,109,0.055);
+  padding: 0.9rem 1.15rem;
+}
+
+@media (max-width: 640px) {
+  .fvx-public-shell main section[class*="pt-32"] {
+    padding-top: 7.2rem;
+  }
+
+  .fvx-public-shell main section[class*="pb-24"] {
+    padding-bottom: 4rem;
+  }
+
+  .fvx-public-shell main section[class*="py-24"],
+  .fvx-public-shell main section[class*="py-32"] {
+    padding-top: 4.5rem;
+    padding-bottom: 4.5rem;
+  }
+
+  .fvx-public-shell main .grid {
+    min-width: 0;
+  }
+
+  .fvx-public-shell main h1 {
+    overflow-wrap: anywhere;
+  }
+
+  .admin-content form .grid.grid-cols-2,
+  .admin-content .grid.grid-cols-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-content [class*="overflow-x-auto"],
+  .portal-content [class*="overflow-x-auto"] {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-content [class*="max-w-"],
+  .portal-content [class*="max-w-"] {
+    min-width: 0;
+  }
+
+  .fvx-auth-page {
+    padding-top: max(1.5rem, env(safe-area-inset-top));
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  }
+
+  .fvx-auth-card {
+    border-radius: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fvx-public-shell *,
+  .fvx-footer *,
+  .admin-content *,
+  .portal-content *,
+  .fvx-auth-page * {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
