@@ -321,10 +321,10 @@ export function AdminGalleriesPage() {
         )}
 
         {modalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-void/90 p-4 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-void/90 px-3 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:items-center sm:px-6 sm:py-6">
             <form
               onSubmit={handleSave}
-              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-hairline bg-charcoal p-6 sm:p-8"
+              className="my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-2xl border border-hairline bg-charcoal p-4 shadow-2xl sm:max-h-[calc(100dvh-3rem)] sm:rounded-3xl sm:p-7"
             >
               <div className="flex items-center justify-between border-b border-hairline pb-4">
                 <h2 className="font-serif text-2xl text-ivory">
