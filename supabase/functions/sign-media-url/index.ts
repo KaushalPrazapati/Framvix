@@ -1,6 +1,6 @@
 // @ts-nocheck — Deno Supabase Edge Function runtime
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { corsHeaders, hashPasscode, jsonResponse } from '../_shared/cors.ts';
+import { corsHeaders, constantTimeEqual, hashPasscode, jsonResponse } from '../_shared/cors.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -118,8 +118,11 @@ Deno.serve(async (req) => {
           return jsonResponse({ error: 'Gallery passcode security is not configured. Contact the studio.' }, 503);
         }
         const provided = passcode || req.headers.get('x-gallery-passcode') || '';
+        if (typeof provided !== 'string' || provided.trim().length < 8 || provided.trim().length > 128) {
+          return jsonResponse({ error: 'Gallery passcode required or incorrect', code: 'PASSCODE_REQUIRED' }, 403);
+        }
         const providedHash = await hashPasscode(provided, pepper);
-        if (!provided || providedHash !== album.passcode_hash) {
+        if (!constantTimeEqual(providedHash, album.passcode_hash)) {
           return jsonResponse({ error: 'Gallery passcode required or incorrect', code: 'PASSCODE_REQUIRED' }, 403);
         }
       }
