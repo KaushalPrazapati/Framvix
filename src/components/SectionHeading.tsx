@@ -15,21 +15,16 @@ export function SectionHeading({
   align = 'left',
   className = '',
 }: SectionHeadingProps) {
-  const alignment = align === 'center' ? 'text-center mx-auto items-center' : 'text-left items-start';
+  const alignment = align === 'center' ? 'mx-auto items-center text-center' : 'items-start text-left';
 
   return (
-    <Reveal className={`flex flex-col ${alignment} ${className}`}>
-      {eyebrow && (
-        <span className="mb-4 inline-flex items-center gap-3 text-[11px] font-medium uppercase tracking-widest2 text-copper">
-          <span className="h-px w-6 bg-copper/60" aria-hidden="true" />
-          {eyebrow}
-        </span>
-      )}
-      <h2 className="font-serif text-3xl font-light leading-[1.12] tracking-tight text-ivory sm:text-4xl lg:text-5xl">
+    <Reveal className={`flex max-w-3xl flex-col ${alignment} ${className}`}>
+      {eyebrow && <span className="fvx-kicker">{eyebrow}</span>}
+      <h2 className="mt-4 font-serif text-4xl font-light leading-[0.98] tracking-[-0.035em] text-[#f5f1eb] sm:text-5xl lg:text-6xl">
         {title}
       </h2>
       {subtitle && (
-        <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
+        <p className="mt-5 max-w-2xl text-sm leading-7 text-white/50 sm:text-base sm:leading-8">
           {subtitle}
         </p>
       )}
