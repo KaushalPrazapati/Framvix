@@ -187,6 +187,7 @@ export function AdminClientsPage() {
             </div>
           </div>
         ) : (
+          <>
           <div className="mt-6 hidden overflow-x-auto border border-hairline sm:block">
           <table className="w-full min-w-[760px] border-collapse text-left text-xs">
             <thead className="border-b border-hairline bg-charcoal uppercase tracking-editorial text-copper">
@@ -296,6 +297,7 @@ export function AdminClientsPage() {
               </article>
             ))}
           </div>
+          </>
         )}
 
         {modalOpen && (
