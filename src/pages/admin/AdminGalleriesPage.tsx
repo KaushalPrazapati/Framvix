@@ -34,6 +34,7 @@ export function AdminGalleriesPage() {
   const [expiresAt, setExpiresAt] = useState('');
   const [passcode, setPasscode] = useState('');
   const [passcodeHint, setPasscodeHint] = useState('');
+  const [removePasscode, setRemovePasscode] = useState(false);
   const [allowIndividual, setAllowIndividual] = useState(true);
   const [allowAlbum, setAllowAlbum] = useState(true);
   const [allowOriginal, setAllowOriginal] = useState(false);
@@ -68,6 +69,7 @@ export function AdminGalleriesPage() {
     setExpiresAt('');
     setPasscode('');
     setPasscodeHint('');
+    setRemovePasscode(false);
     setAllowIndividual(true);
     setAllowAlbum(true);
     setAllowOriginal(false);
@@ -88,6 +90,7 @@ export function AdminGalleriesPage() {
     setExpiresAt(a.expires_at ? a.expires_at.slice(0, 10) : '');
     setPasscode('');
     setPasscodeHint(a.passcode_hint ?? '');
+    setRemovePasscode(false);
     setAllowIndividual(a.allow_individual_download);
     setAllowAlbum(a.allow_album_download);
     setAllowOriginal(a.allow_original_download);
@@ -157,12 +160,17 @@ export function AdminGalleriesPage() {
       }
     }
 
-    if (albumId && passcode.trim().length > 0) {
-      const { error } = await supabase.functions.invoke('set-gallery-passcode', {
-        body: { albumId, passcode: passcode.trim(), hint: passcodeHint.trim() || null },
+    if (albumId) {
+      const { data, error } = await supabase.functions.invoke('set-gallery-passcode', {
+        body: {
+          albumId,
+          passcode: passcode.trim() || null,
+          hint: passcodeHint.trim() || null,
+          clearPasscode: removePasscode,
+        },
       });
-      if (error) {
-        setFormError(`Gallery saved, but passcode setup failed: ${error.message}`);
+      if (error || !data?.success) {
+        setFormError(`Gallery saved, but passcode settings could not be updated: ${error?.message ?? data?.error ?? 'Unknown error'}`);
         return;
       }
     }
@@ -357,10 +365,33 @@ export function AdminGalleriesPage() {
                   <input
                     type="password"
                     value={passcode}
-                    onChange={(e) => setPasscode(e.target.value)}
-                    placeholder="Leave blank to keep unchanged"
+                    onChange={(e) => {
+                      setPasscode(e.target.value);
+                      if (e.target.value) setRemovePasscode(false);
+                    }}
+                    placeholder="At least 8 characters"
+                    minLength={8}
+                    maxLength={128}
+                    autoComplete="new-password"
                     className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
                   />
+                  <p className="mt-1.5 text-[10px] leading-relaxed text-muted">
+                    {editingId ? 'Leave blank to keep the current passcode. Enter a new one to replace it.' : 'Use 8–128 characters. The passcode is stored only as a keyed hash.'}
+                  </p>
+                  {editingId && albums.find((album) => album.id === editingId)?.passcode_hash && (
+                    <label className="mt-3 flex items-center gap-2 text-xs text-muted">
+                      <input
+                        type="checkbox"
+                        checked={removePasscode}
+                        onChange={(e) => {
+                          setRemovePasscode(e.target.checked);
+                          if (e.target.checked) setPasscode('');
+                        }}
+                        className="accent-[#C98245]"
+                      />
+                      <span>Remove the extra gallery passcode</span>
+                    </label>
+                  )}
                 </div>
                 <div>
                   <label className="text-[11px] uppercase tracking-editorial text-muted">
