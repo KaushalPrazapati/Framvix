@@ -90,6 +90,13 @@ export interface ProjectRow {
   description: string | null;
   cover_path: string | null;
   status: 'PLANNING' | 'SHOOT_COMPLETED' | 'EDITING' | 'GALLERY_LIVE' | 'ARCHIVED';
+  public_story_slug: string | null;
+  public_story_title: string | null;
+  public_story_subtitle: string | null;
+  public_story_intro: string | null;
+  public_story_closing_note: string | null;
+  public_story_published: boolean;
+  public_story_published_at: string | null;
   created_at: string;
 }
 
