@@ -621,7 +621,7 @@ RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
-AS $
+AS $$
 BEGIN
   IF NEW.invited_at IS NULL THEN
     RAISE EXCEPTION 'FRAMVIX Studio accounts are invitation-only.'
@@ -629,7 +629,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 
 DROP TRIGGER IF EXISTS require_invited_auth_user ON auth.users;
 CREATE TRIGGER require_invited_auth_user
