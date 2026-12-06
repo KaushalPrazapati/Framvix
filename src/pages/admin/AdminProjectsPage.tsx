@@ -120,7 +120,7 @@ export function AdminProjectsPage() {
       booking_id: bookingId || null,
       status,
       description: description.trim() || null,
-      public_story_slug: slug || null,
+      public_story_slug: publicStoryPublished ? slug : null,
       public_story_title: publicTitle.trim() || title.trim(),
       public_story_subtitle: publicSubtitle.trim() || null,
       public_story_intro: publicIntro.trim() || description.trim() || null,
