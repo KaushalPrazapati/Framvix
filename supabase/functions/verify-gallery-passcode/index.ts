@@ -33,14 +33,18 @@ Deno.serve(async (req) => {
 
     if (!album) return jsonResponse({ error: 'Gallery not found' }, 404);
 
-    // Check role / ownership first (passcode never replaces authorization)
-    const { data: roleRow } = await adminClient
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', userData.user.id)
-      .single();
+    // Verify the account is active before evaluating gallery access.
+    const [{ data: profile }, { data: roleRow }] = await Promise.all([
+      adminClient.from('profiles').select('account_status').eq('id', userData.user.id).single(),
+      adminClient.from('user_roles').select('role').eq('user_id', userData.user.id).single(),
+    ]);
 
-    if (roleRow?.role === 'CLIENT') {
+    if (!profile || profile.account_status !== 'ACTIVE' || !roleRow) {
+      return jsonResponse({ error: 'Account access is disabled' }, 403);
+    }
+
+    // Check role / ownership first (passcode never replaces authorization).
+    if (roleRow.role === 'CLIENT') {
       const { data: clientRow } = await adminClient
         .from('clients')
         .select('id, access_enabled')
