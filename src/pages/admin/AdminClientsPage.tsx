@@ -18,6 +18,9 @@ export function AdminClientsPage() {
   const [city, setCity] = useState('');
   const [notes, setNotes] = useState('');
   const [feedback, setFeedback] = useState('');
+  const [modalError, setModalError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [busyClientId, setBusyClientId] = useState<string | null>(null);
 
   const loadClients = useCallback(async () => {
     if (!supabase) return;
@@ -50,6 +53,8 @@ export function AdminClientsPage() {
       setCity('');
       setNotes('');
     }
+    setModalError('');
+    setFeedback('');
     setModalOpen(true);
   };
 
@@ -57,6 +62,8 @@ export function AdminClientsPage() {
     e.preventDefault();
     if (!supabase) return;
 
+    setModalError('');
+    setSaving(true);
     const payload = {
       full_name: fullName.trim(),
       partner_name: partnerName.trim() || null,
@@ -64,22 +71,41 @@ export function AdminClientsPage() {
       phone: phone.trim() || null,
       city: city.trim() || null,
       notes: notes.trim() || null,
-      created_by: user?.id ?? null,
     };
 
-    if (editing) {
-      await supabase.from('clients').update(payload).eq('id', editing.id);
-    } else {
-      await supabase.from('clients').insert(payload);
+    const result = editing
+      ? await supabase.from('clients').update(payload).eq('id', editing.id)
+      : await supabase.from('clients').insert({ ...payload, created_by: user?.id ?? null });
+
+    setSaving(false);
+    if (result.error) {
+      setModalError(result.error.message);
+      return;
     }
 
     setModalOpen(false);
+    setFeedback(editing ? 'Client details updated.' : 'Client created successfully.');
     await loadClients();
   };
 
   const handleInvite = async (client: ClientRow) => {
     if (!supabase) return;
     setFeedback('');
+    setBusyClientId(client.id);
+
+    if (client.user_id) {
+      const { error } = await supabase.auth.resetPasswordForEmail(client.email, {
+        redirectTo: `${window.location.origin}/auth/set-password`,
+      });
+      setBusyClientId(null);
+      setFeedback(
+        error
+          ? `Access link could not be sent: ${error.message}`
+          : `A secure password/access link has been sent to ${client.email}.`
+      );
+      return;
+    }
+
     const { data, error } = await supabase.functions.invoke('invite-client', {
       body: {
         clientId: client.id,
@@ -89,6 +115,7 @@ export function AdminClientsPage() {
       },
     });
 
+    setBusyClientId(null);
     if (error || !data?.success) {
       setFeedback(`Invitation error: ${error?.message ?? data?.error ?? 'Check Edge Function logs'}`);
     } else {
@@ -104,16 +131,18 @@ export function AdminClientsPage() {
       return;
     }
 
-    const { error } = await supabase.functions.invoke('toggle-client-access', {
+    setBusyClientId(client.id);
+    const { data, error } = await supabase.functions.invoke('toggle-client-access', {
       body: {
         clientId: client.id,
         userId: client.user_id,
         enabled: !client.access_enabled,
       },
     });
+    setBusyClientId(null);
 
-    if (error) {
-      setFeedback(error.message);
+    if (error || !data?.success) {
+      setFeedback(error?.message ?? data?.error ?? 'Client access could not be updated.');
     } else {
       setFeedback(
         `${client.full_name}'s portal access is now ${!client.access_enabled ? 'ACTIVE' : 'DISABLED'}.`
@@ -148,7 +177,17 @@ export function AdminClientsPage() {
           </div>
         )}
 
-        <div className="mt-6 overflow-x-auto border border-hairline">
+        {clients.length === 0 ? (
+          <div className="mt-6 fvx-empty-state">
+            <div className="max-w-lg">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#d6a36d]/20 bg-[#d6a36d]/[0.08] text-[#e6b987]"><Plus className="h-6 w-6" /></span>
+              <h2 className="mt-5 font-serif text-3xl font-light text-white">Your first client starts here.</h2>
+              <p className="mt-3 text-sm leading-relaxed text-white/50">Create a client record with their real email address, then send a secure portal invitation when the booking is ready.</p>
+              <button type="button" onClick={() => openModal()} className="fvx-button-primary mt-6">Add first client <Plus className="h-4 w-4" /></button>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-6 overflow-x-auto border border-hairline">
           <table className="w-full min-w-[760px] border-collapse text-left text-xs">
             <thead className="border-b border-hairline bg-charcoal uppercase tracking-editorial text-copper">
               <tr>
@@ -195,15 +234,17 @@ export function AdminClientsPage() {
                       <button
                         type="button"
                         onClick={() => void handleInvite(c)}
+                        disabled={busyClientId === c.id}
                         className="inline-flex items-center gap-1 text-copper hover:text-ivory"
                       >
                         <Mail className="h-3.5 w-3.5" />
-                        <span>{c.user_id ? 'Resend Invite' : 'Invite'}</span>
+                        <span>{busyClientId === c.id ? 'Working…' : c.user_id ? 'Resend Access Link' : 'Invite'}</span>
                       </button>
                       {role === 'ADMIN' && (
                         <button
                           type="button"
                           onClick={() => void handleToggleAccess(c)}
+                          disabled={busyClientId === c.id}
                           className="inline-flex items-center gap-1 text-muted hover:text-ivory"
                         >
                           {c.access_enabled ? (
@@ -225,7 +266,8 @@ export function AdminClientsPage() {
               ))}
             </tbody>
           </table>
-        </div>
+          </div>
+        )}
 
         {modalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-void/90 p-4 backdrop-blur-sm">
@@ -242,6 +284,7 @@ export function AdminClientsPage() {
                 </button>
               </div>
 
+              {modalError && <p role="alert" className="mt-5 rounded-xl border border-red-400/25 bg-red-400/[0.06] p-3 text-xs text-red-200">{modalError}</p>}
               <div className="mt-5 space-y-4">
                 <div>
                   <label className="text-[11px] uppercase tracking-editorial text-muted">
@@ -321,9 +364,10 @@ export function AdminClientsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="border border-copper bg-copper px-5 py-2 text-xs font-medium uppercase tracking-editorial text-void"
+                  disabled={saving}
+                  className="fvx-button-primary !min-h-0 !px-5 !py-2.5 !text-xs disabled:cursor-wait disabled:opacity-50"
                 >
-                  Save Client
+                  {saving ? 'Saving…' : 'Save Client'}
                 </button>
               </div>
             </form>
