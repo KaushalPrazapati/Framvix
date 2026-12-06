@@ -1,0 +1,393 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Lock, Plus, X } from 'lucide-react';
+import { SEO } from '@/components/SEO';
+import { AdminLayout } from '@/components/admin/AdminLayout';
+import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/contexts/AuthContext';
+import type { AlbumCategory, AlbumRow, ClientRow, ProjectRow } from '@/types/platform';
+
+const GALLERY_CATEGORIES: AlbumCategory[] = [
+  'Engagement',
+  'Mehndi',
+  'Haldi',
+  'Wedding',
+  'Reception',
+  'Pre-Wedding',
+  'Custom',
+];
+
+export function AdminGalleriesPage() {
+  const { user } = useAuth();
+  const [albums, setAlbums] = useState<AlbumRow[]>([]);
+  const [projects, setProjects] = useState<ProjectRow[]>([]);
+  const [clients, setClients] = useState<ClientRow[]>([]);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [projectId, setProjectId] = useState('');
+  const [clientId, setClientId] = useState('');
+  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState<AlbumCategory>('Wedding');
+  const [description, setDescription] = useState('');
+  const [isPublished, setIsPublished] = useState(false);
+  const [expiresAt, setExpiresAt] = useState('');
+  const [passcode, setPasscode] = useState('');
+  const [passcodeHint, setPasscodeHint] = useState('');
+  const [allowIndividual, setAllowIndividual] = useState(true);
+  const [allowAlbum, setAllowAlbum] = useState(true);
+  const [allowOriginal, setAllowOriginal] = useState(false);
+  const [allowFavourites, setAllowFavourites] = useState(true);
+  const [deliveryStatus, setDeliveryStatus] = useState<AlbumRow['delivery_status']>('CURATING');
+
+  const load = useCallback(async () => {
+    if (!supabase) return;
+    const [aRes, pRes, cRes] = await Promise.all([
+      supabase.from('albums').select('*, projects(title, client_id, event_date)').order('created_at', { ascending: false }),
+      supabase.from('projects').select('*').order('created_at', { ascending: false }),
+      supabase.from('clients').select('*').order('full_name', { ascending: true }),
+    ]);
+    setAlbums((aRes.data as AlbumRow[]) ?? []);
+    setProjects((pRes.data as ProjectRow[]) ?? []);
+    setClients((cRes.data as ClientRow[]) ?? []);
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const openCreate = () => {
+    setEditingId(null);
+    setProjectId(projects[0]?.id ?? '');
+    setClientId('');
+    setTitle('');
+    setCategory('Wedding');
+    setDescription('');
+    setIsPublished(false);
+    setExpiresAt('');
+    setPasscode('');
+    setPasscodeHint('');
+    setAllowIndividual(true);
+    setAllowAlbum(true);
+    setAllowOriginal(false);
+    setAllowFavourites(true);
+    setDeliveryStatus('CURATING');
+    setModalOpen(true);
+  };
+
+  const openEdit = (a: AlbumRow) => {
+    setEditingId(a.id);
+    setProjectId(a.project_id);
+    setClientId(a.projects?.client_id ?? '');
+    setTitle(a.title);
+    setCategory(a.category);
+    setDescription(a.description ?? '');
+    setIsPublished(a.is_published);
+    setExpiresAt(a.expires_at ? a.expires_at.slice(0, 10) : '');
+    setPasscode('');
+    setPasscodeHint(a.passcode_hint ?? '');
+    setAllowIndividual(a.allow_individual_download);
+    setAllowAlbum(a.allow_album_download);
+    setAllowOriginal(a.allow_original_download);
+    setAllowFavourites(a.allow_favourites);
+    setDeliveryStatus(a.delivery_status);
+    setModalOpen(true);
+  };
+
+  const handleSave = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!supabase || !projectId) return;
+
+    const payload = {
+      project_id: projectId,
+      title: title.trim(),
+      category,
+      description: description.trim() || null,
+      is_published: isPublished,
+      expires_at: expiresAt ? new Date(`${expiresAt}T23:59:59Z`).toISOString() : null,
+      allow_individual_download: allowIndividual,
+      allow_album_download: allowAlbum,
+      allow_original_download: allowOriginal,
+      allow_favourites: allowFavourites,
+      delivery_status: deliveryStatus,
+      created_by: user?.id ?? null,
+    };
+
+    let albumId = editingId;
+
+    if (editingId) {
+      await supabase.from('albums').update(payload).eq('id', editingId);
+    } else {
+      const { data: created } = await supabase.from('albums').insert(payload).select('id').single();
+      albumId = created?.id ?? null;
+    }
+
+    if (albumId && clientId) {
+      await supabase.from('gallery_permissions').upsert(
+        {
+          album_id: albumId,
+          client_id: clientId,
+          can_view: true,
+          can_download_preview: allowIndividual,
+          can_download_original: allowOriginal,
+          can_download_album: allowAlbum,
+          can_favourite: allowFavourites,
+          expires_at: payload.expires_at,
+          granted_by: user?.id ?? null,
+        },
+        { onConflict: 'album_id,client_id' }
+      );
+    }
+
+    if (albumId && passcode.trim().length > 0) {
+      await supabase.functions.invoke('set-gallery-passcode', {
+        body: { albumId, passcode: passcode.trim(), hint: passcodeHint.trim() || null },
+      });
+    }
+
+    setModalOpen(false);
+    await load();
+  };
+
+  return (
+    <>
+      <SEO title="Galleries — Admin | FRAMVIX Studio" description="Manage private client galleries." path="/admin/galleries" />
+
+      <AdminLayout>
+        <div className="flex flex-col justify-between gap-4 border-b border-hairline pb-6 sm:flex-row sm:items-end">
+          <div>
+            <span className="text-[11px] uppercase tracking-widest2 text-copper">
+              Private Galleries
+            </span>
+            <h1 className="mt-2 font-serif text-4xl font-light text-ivory">
+              Albums &amp; Access Controls.
+            </h1>
+          </div>
+          <button
+            type="button"
+            onClick={openCreate}
+            className="inline-flex items-center gap-2 border border-copper bg-copper px-5 py-3 text-xs font-medium uppercase tracking-editorial text-void"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Create Gallery</span>
+          </button>
+        </div>
+
+        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {albums.map((a) => (
+            <article key={a.id} className="flex flex-col justify-between border border-hairline bg-charcoal/50 p-6">
+              <div>
+                <div className="flex items-center justify-between text-[10px] uppercase tracking-widest2">
+                  <span className="text-copper">{a.category}</span>
+                  <span className={a.is_published ? 'text-ivory' : 'text-muted'}>
+                    {a.is_published ? 'Published' : 'Draft / Hidden'}
+                  </span>
+                </div>
+                <h2 className="mt-3 font-serif text-2xl font-light text-ivory">{a.title}</h2>
+                <p className="mt-1 text-xs text-muted">{a.projects?.title ?? 'Unlinked project'}</p>
+                <div className="mt-4 space-y-1 text-[11px] text-muted">
+                  <p>Delivery: {a.delivery_status}</p>
+                  <p>
+                    Downloads: {a.allow_individual_download ? 'Web' : 'Off'} /{' '}
+                    {a.allow_original_download ? 'Originals' : 'No Originals'}
+                  </p>
+                  {a.passcode_hash && (
+                    <p className="inline-flex items-center gap-1 text-copper">
+                      <Lock className="h-3 w-3" /> Extra Passcode Active
+                    </p>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => openEdit(a)}
+                className="mt-5 w-full border border-hairline py-2 text-xs uppercase tracking-editorial text-ivory hover:border-copper"
+              >
+                Configure Gallery
+              </button>
+            </article>
+          ))}
+        </div>
+
+        {modalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-void/90 p-4 backdrop-blur-sm">
+            <form
+              onSubmit={handleSave}
+              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-hairline bg-charcoal p-6 sm:p-8"
+            >
+              <div className="flex items-center justify-between border-b border-hairline pb-4">
+                <h2 className="font-serif text-2xl text-ivory">
+                  {editingId ? 'Configure Private Gallery' : 'Create Private Gallery'}
+                </h2>
+                <button type="button" onClick={() => setModalOpen(false)}>
+                  <X className="h-4 w-4 text-muted" />
+                </button>
+              </div>
+
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="text-[11px] uppercase tracking-editorial text-muted">
+                    Project *
+                  </label>
+                  <select
+                    required
+                    value={projectId}
+                    onChange={(e) => setProjectId(e.target.value)}
+                    className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
+                  >
+                    <option value="">-- Select Project --</option>
+                    {projects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-[11px] uppercase tracking-editorial text-muted">
+                    Assign Client Permission
+                  </label>
+                  <select
+                    value={clientId}
+                    onChange={(e) => setClientId(e.target.value)}
+                    className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
+                  >
+                    <option value="">-- Use Project Client --</option>
+                    {clients.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.full_name} ({c.email})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-[11px] uppercase tracking-editorial text-muted">
+                    Gallery Name *
+                  </label>
+                  <input
+                    required
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="e.g. Haldi Morning / Reception"
+                    className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] uppercase tracking-editorial text-muted">
+                    Category
+                  </label>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value as AlbumCategory)}
+                    className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
+                  >
+                    {GALLERY_CATEGORIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-[11px] uppercase tracking-editorial text-muted">
+                    Delivery Status
+                  </label>
+                  <select
+                    value={deliveryStatus}
+                    onChange={(e) => setDeliveryStatus(e.target.value as AlbumRow['delivery_status'])}
+                    className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
+                  >
+                    {['CURATING', 'IN_REVIEW', 'READY', 'DELIVERED'].map((ds) => (
+                      <option key={ds} value={ds}>
+                        {ds}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-[11px] uppercase tracking-editorial text-muted">
+                    Expiry Date (Optional)
+                  </label>
+                  <input
+                    type="date"
+                    value={expiresAt}
+                    onChange={(e) => setExpiresAt(e.target.value)}
+                    className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] uppercase tracking-editorial text-muted">
+                    Extra Passcode (Optional)
+                  </label>
+                  <input
+                    type="password"
+                    value={passcode}
+                    onChange={(e) => setPasscode(e.target.value)}
+                    placeholder="Leave blank to keep unchanged"
+                    className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] uppercase tracking-editorial text-muted">
+                    Passcode Hint
+                  </label>
+                  <input
+                    value={passcodeHint}
+                    onChange={(e) => setPasscodeHint(e.target.value)}
+                    className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="text-[11px] uppercase tracking-editorial text-muted">
+                    Description
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {[
+                  { label: 'Publish Gallery to Assigned Client', val: isPublished, set: setIsPublished },
+                  { label: 'Allow Individual Photo Downloads', val: allowIndividual, set: setAllowIndividual },
+                  { label: 'Allow Album Download', val: allowAlbum, set: setAllowAlbum },
+                  { label: 'Allow Original-Resolution Downloads', val: allowOriginal, set: setAllowOriginal },
+                  { label: 'Allow Client Favourites', val: allowFavourites, set: setAllowFavourites },
+                ].map((chk) => (
+                  <label key={chk.label} className="flex items-center gap-2.5 text-xs text-ivory">
+                    <input
+                      type="checkbox"
+                      checked={chk.val}
+                      onChange={(e) => chk.set(e.target.checked)}
+                      className="accent-[#C98245]"
+                    />
+                    <span>{chk.label}</span>
+                  </label>
+                ))}
+              </div>
+
+              <div className="mt-6 flex justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="border border-hairline px-4 py-2 text-xs uppercase tracking-editorial text-muted"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="border border-copper bg-copper px-5 py-2 text-xs font-medium uppercase tracking-editorial text-void"
+                >
+                  Save Gallery
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </AdminLayout>
+    </>
+  );
+}

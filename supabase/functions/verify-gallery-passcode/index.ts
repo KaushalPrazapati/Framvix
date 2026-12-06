@@ -1,0 +1,76 @@
+// @ts-nocheck — Deno Supabase Edge Function runtime
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { corsHeaders, hashPasscode, jsonResponse } from '../_shared/cors.ts';
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders });
+  }
+
+  try {
+    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
+    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+    const pepper = Deno.env.get('GALLERY_PASSCODE_PEPPER') ?? 'framvix-default-pepper-change-me';
+
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) return jsonResponse({ error: 'Unauthorized' }, 401);
+
+    const adminClient = createClient(supabaseUrl, serviceRoleKey);
+    const jwt = authHeader.replace('Bearer ', '');
+    const { data: userData } = await adminClient.auth.getUser(jwt);
+    if (!userData.user) return jsonResponse({ error: 'Invalid session' }, 401);
+
+    const { albumId, passcode } = await req.json();
+    if (!albumId || !passcode) {
+      return jsonResponse({ error: 'albumId and passcode are required' }, 400);
+    }
+
+    const { data: album } = await adminClient
+      .from('albums')
+      .select('id, passcode_hash, is_published, projects(client_id)')
+      .eq('id', albumId)
+      .single();
+
+    if (!album) return jsonResponse({ error: 'Gallery not found' }, 404);
+
+    // Check role / ownership first (passcode never replaces authorization)
+    const { data: roleRow } = await adminClient
+      .from('user_roles')
+      .select('role')
+      .eq('user_id', userData.user.id)
+      .single();
+
+    if (roleRow?.role === 'CLIENT') {
+      const { data: clientRow } = await adminClient
+        .from('clients')
+        .select('id, access_enabled')
+        .eq('user_id', userData.user.id)
+        .single();
+      if (!clientRow?.access_enabled || !album.is_published) {
+        return jsonResponse({ error: 'Forbidden' }, 403);
+      }
+      const { data: perm } = await adminClient
+        .from('gallery_permissions')
+        .select('can_view')
+        .eq('album_id', albumId)
+        .eq('client_id', clientRow.id)
+        .maybeSingle();
+      if (!perm?.can_view && album.projects?.client_id !== clientRow.id) {
+        return jsonResponse({ error: 'Forbidden' }, 403);
+      }
+    }
+
+    if (!album.passcode_hash) {
+      return jsonResponse({ verified: true });
+    }
+
+    const candidateHash = await hashPasscode(passcode, pepper);
+    if (candidateHash !== album.passcode_hash) {
+      return jsonResponse({ verified: false, error: 'Incorrect passcode' }, 403);
+    }
+
+    return jsonResponse({ verified: true });
+  } catch (err) {
+    return jsonResponse({ error: err instanceof Error ? err.message : 'Server error' }, 500);
+  }
+});

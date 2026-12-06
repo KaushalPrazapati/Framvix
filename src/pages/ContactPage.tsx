@@ -1,0 +1,605 @@
+import { useState, type FormEvent } from 'react';
+import {
+  AlertCircle,
+  Check,
+  Copy,
+  Instagram,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Send,
+} from 'lucide-react';
+import { SEO } from '@/components/SEO';
+import { SectionHeading } from '@/components/SectionHeading';
+import { Reveal } from '@/components/Reveal';
+import {
+  buildWhatsAppLink,
+  hasConfiguredEmail,
+  hasConfiguredWhatsApp,
+  siteConfig,
+} from '@/data/siteConfig';
+import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { legalConfig } from '@/data/legalConfig';
+
+const EVENT_TYPES = [
+  'Wedding',
+  'Pre-Wedding',
+  'Engagement',
+  'Mehndi',
+  'Events',
+  'Other',
+] as const;
+
+interface InquiryFormState {
+  name: string;
+  phone: string;
+  email: string;
+  eventType: string;
+  eventDate: string;
+  eventLocation: string;
+  message: string;
+}
+
+type FormErrors = Partial<Record<keyof InquiryFormState, string>>;
+
+const initialForm: InquiryFormState = {
+  name: '',
+  phone: '',
+  email: '',
+  eventType: 'Wedding',
+  eventDate: '',
+  eventLocation: '',
+  message: '',
+};
+
+export function ContactPage() {
+  const [form, setForm] = useState<InquiryFormState>(initialForm);
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [status, setStatus] = useState<
+    'idle' | 'submitting' | 'delivered' | 'prepared' | 'error'
+  >('idle');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [copiedSummary, setCopiedSummary] = useState(false);
+
+  const whatsappConfigured = hasConfiguredWhatsApp();
+  const emailConfigured = hasConfiguredEmail();
+  const endpointConfigured = siteConfig.contact.formEndpoint.trim().length > 0;
+
+  const validate = (): FormErrors => {
+    const next: FormErrors = {};
+    if (!form.name.trim()) next.name = 'Please enter your full name.';
+    if (!form.phone.trim() || form.phone.replace(/\D/g, '').length < 8) {
+      next.phone = 'Please enter a valid contact phone number.';
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      next.email = 'Please enter a valid email address.';
+    }
+    if (!form.eventType) next.eventType = 'Please select an event type.';
+    if (!form.eventDate.trim()) next.eventDate = 'Please share your tentative or fixed event date.';
+    if (!form.eventLocation.trim()) next.eventLocation = 'Please specify the event city or venue.';
+    if (form.message.trim().length < 10) {
+      next.message = 'Please share a few details about your celebration (at least 10 characters).';
+    }
+    return next;
+  };
+
+  const formattedInquiryText = [
+    `FRAMVIX Studio — Booking Inquiry`,
+    `Name: ${form.name.trim()}`,
+    `Phone: ${form.phone.trim()}`,
+    `Email: ${form.email.trim()}`,
+    `Event Type: ${form.eventType}`,
+    `Event Date: ${form.eventDate.trim()}`,
+    `Event Location: ${form.eventLocation.trim()}`,
+    `Details: ${form.message.trim()}`,
+  ].join('\n');
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const validationErrors = validate();
+    setErrors(validationErrors);
+
+    if (Object.keys(validationErrors).length > 0) {
+      return;
+    }
+
+    if (!endpointConfigured && !isSupabaseConfigured) {
+      // Honest public-only mode: never claim backend email delivery when none is wired
+      setStatus('prepared');
+      return;
+    }
+
+    setStatus('submitting');
+    setErrorMessage('');
+
+    try {
+      if (supabase && isSupabaseConfigured) {
+        const { error: dbErr } = await supabase.from('inquiries').insert({
+          name: form.name.trim(),
+          phone: form.phone.trim(),
+          email: form.email.trim(),
+          event_type: form.eventType,
+          event_date: form.eventDate || null,
+          event_location: form.eventLocation.trim(),
+          message: form.message.trim(),
+          status: 'NEW',
+          consent_version: legalConfig.privacyPolicyVersion,
+          consent_recorded_at: new Date().toISOString(),
+        });
+        if (dbErr) throw dbErr;
+      }
+
+      if (endpointConfigured) {
+        const res = await fetch(siteConfig.contact.formEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(form),
+        });
+        if (!res.ok) {
+          throw new Error('Could not submit inquiry right now.');
+        }
+      }
+
+      setStatus('delivered');
+      setForm(initialForm);
+    } catch {
+      setStatus('error');
+      setErrorMessage(
+        'Direct submission failed. You can copy your inquiry summary or reach us on Instagram / WhatsApp.'
+      );
+    }
+  };
+
+  const handleCopySummary = async () => {
+    try {
+      await navigator.clipboard.writeText(formattedInquiryText);
+      setCopiedSummary(true);
+      window.setTimeout(() => setCopiedSummary(false), 2500);
+    } catch {
+      setCopiedSummary(false);
+    }
+  };
+
+  const whatsappDirectLink = buildWhatsAppLink(formattedInquiryText);
+  const mailtoDirectLink = emailConfigured
+    ? `mailto:${siteConfig.contact.email}?subject=${encodeURIComponent(
+        `Booking Inquiry: ${form.eventType} — ${form.name}`
+      )}&body=${encodeURIComponent(formattedInquiryText)}`
+    : null;
+
+  return (
+    <>
+      <SEO
+        title="Book FRAMVIX Studio — Contact & Inquiries | Patna, India"
+        description="Inquire about wedding photography, pre-wedding shoots, and cinematography with FRAMVIX Studio in Patna and across India."
+        path="/contact"
+      />
+
+      <section className="bg-void pb-24 pt-32 sm:pb-32 sm:pt-40">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+          <SectionHeading
+            eyebrow="Booking Inquiry"
+            title="Let's Make Something Unforgettable."
+            subtitle="Tell us about your celebration, timeline, and location. We respond personally to every inquiry."
+          />
+
+          <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+            {/* Left Info Panel */}
+            <div className="space-y-8 lg:col-span-5">
+              <Reveal>
+                <div className="border border-hairline bg-charcoal/50 p-7 sm:p-9">
+                  <h2 className="font-serif text-2xl font-light text-ivory">Studio Details</h2>
+                  <p className="mt-3 text-sm leading-relaxed text-muted">
+                    Based in Patna, Bihar and available for destination weddings and celebrations
+                    across India.
+                  </p>
+
+                  <dl className="mt-7 space-y-5 border-t border-hairline pt-6 text-sm">
+                    <div className="flex items-start gap-3.5">
+                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-copper" />
+                      <div>
+                        <dt className="text-[11px] uppercase tracking-editorial text-muted">
+                          Base Location
+                        </dt>
+                        <dd className="mt-1 text-ivory">{siteConfig.locationFull}</dd>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3.5">
+                      <Instagram className="mt-0.5 h-4 w-4 shrink-0 text-copper" />
+                      <div>
+                        <dt className="text-[11px] uppercase tracking-editorial text-muted">
+                          Instagram
+                        </dt>
+                        <dd className="mt-1">
+                          <a
+                            href={siteConfig.instagramUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-ivory underline decoration-copper/50 underline-offset-4 transition-colors hover:text-copper"
+                          >
+                            {siteConfig.instagramHandle}
+                          </a>
+                        </dd>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3.5">
+                      <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-copper" />
+                      <div>
+                        <dt className="text-[11px] uppercase tracking-editorial text-muted">
+                          WhatsApp
+                        </dt>
+                        <dd className="mt-1">
+                          {whatsappConfigured ? (
+                            <a
+                              href={
+                                buildWhatsAppLink(
+                                  'Hello FRAMVIX Studio, I would like to inquire about booking a shoot.'
+                                ) ?? '#'
+                              }
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-ivory underline decoration-copper/50 underline-offset-4 hover:text-copper"
+                            >
+                              {siteConfig.contact.phoneDisplay || 'Message on WhatsApp'}
+                            </a>
+                          ) : (
+                            <span className="text-xs text-muted">
+                              Direct WhatsApp number pending — DM us on Instagram or submit the
+                              inquiry form.
+                            </span>
+                          )}
+                        </dd>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3.5">
+                      <Mail className="mt-0.5 h-4 w-4 shrink-0 text-copper" />
+                      <div>
+                        <dt className="text-[11px] uppercase tracking-editorial text-muted">
+                          Email
+                        </dt>
+                        <dd className="mt-1">
+                          {emailConfigured ? (
+                            <a
+                              href={`mailto:${siteConfig.contact.email}`}
+                              className="text-ivory underline decoration-copper/50 underline-offset-4 hover:text-copper"
+                            >
+                              {siteConfig.contact.email}
+                            </a>
+                          ) : (
+                            <span className="text-xs text-muted">
+                              Direct booking email pending — use the form alongside or DM{' '}
+                              {siteConfig.instagramHandle}.
+                            </span>
+                          )}
+                        </dd>
+                      </div>
+                    </div>
+                  </dl>
+                </div>
+              </Reveal>
+            </div>
+
+            {/* Right Booking Form */}
+            <div className="lg:col-span-7">
+              <Reveal delay={0.1}>
+                <form
+                  onSubmit={handleSubmit}
+                  noValidate
+                  className="border border-hairline bg-charcoal/40 p-6 sm:p-10"
+                >
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    {/* Name */}
+                    <div>
+                      <label
+                        htmlFor="contact-name"
+                        className="block text-xs uppercase tracking-editorial text-ivory"
+                      >
+                        Name <span className="text-copper">*</span>
+                      </label>
+                      <input
+                        id="contact-name"
+                        name="name"
+                        type="text"
+                        required
+                        value={form.name}
+                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                        aria-invalid={Boolean(errors.name)}
+                        aria-describedby={errors.name ? 'error-name' : undefined}
+                        placeholder="Your full name"
+                        className="mt-2.5 w-full border border-hairline bg-void px-4 py-3.5 text-sm text-ivory placeholder:text-muted/60 focus:border-copper focus:outline-none"
+                      />
+                      {errors.name && (
+                        <p id="error-name" className="mt-1.5 text-xs text-copper">
+                          {errors.name}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Phone */}
+                    <div>
+                      <label
+                        htmlFor="contact-phone"
+                        className="block text-xs uppercase tracking-editorial text-ivory"
+                      >
+                        Phone Number <span className="text-copper">*</span>
+                      </label>
+                      <input
+                        id="contact-phone"
+                        name="phone"
+                        type="tel"
+                        required
+                        value={form.phone}
+                        onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                        aria-invalid={Boolean(errors.phone)}
+                        aria-describedby={errors.phone ? 'error-phone' : undefined}
+                        placeholder="+91 98XXX XXXXX"
+                        className="mt-2.5 w-full border border-hairline bg-void px-4 py-3.5 text-sm text-ivory placeholder:text-muted/60 focus:border-copper focus:outline-none"
+                      />
+                      {errors.phone && (
+                        <p id="error-phone" className="mt-1.5 text-xs text-copper">
+                          {errors.phone}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Email */}
+                    <div>
+                      <label
+                        htmlFor="contact-email"
+                        className="block text-xs uppercase tracking-editorial text-ivory"
+                      >
+                        Email <span className="text-copper">*</span>
+                      </label>
+                      <input
+                        id="contact-email"
+                        name="email"
+                        type="email"
+                        required
+                        value={form.email}
+                        onChange={(e) => setForm({ ...form, email: e.target.value })}
+                        aria-invalid={Boolean(errors.email)}
+                        aria-describedby={errors.email ? 'error-email' : undefined}
+                        placeholder="you@example.com"
+                        className="mt-2.5 w-full border border-hairline bg-void px-4 py-3.5 text-sm text-ivory placeholder:text-muted/60 focus:border-copper focus:outline-none"
+                      />
+                      {errors.email && (
+                        <p id="error-email" className="mt-1.5 text-xs text-copper">
+                          {errors.email}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Event Type */}
+                    <div>
+                      <label
+                        htmlFor="contact-event-type"
+                        className="block text-xs uppercase tracking-editorial text-ivory"
+                      >
+                        Event Type <span className="text-copper">*</span>
+                      </label>
+                      <select
+                        id="contact-event-type"
+                        name="eventType"
+                        required
+                        value={form.eventType}
+                        onChange={(e) => setForm({ ...form, eventType: e.target.value })}
+                        className="mt-2.5 w-full border border-hairline bg-void px-4 py-3.5 text-sm text-ivory focus:border-copper focus:outline-none"
+                      >
+                        {EVENT_TYPES.map((type) => (
+                          <option key={type} value={type} className="bg-void text-ivory">
+                            {type}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {/* Event Date */}
+                    <div>
+                      <label
+                        htmlFor="contact-date"
+                        className="block text-xs uppercase tracking-editorial text-ivory"
+                      >
+                        Event Date <span className="text-copper">*</span>
+                      </label>
+                      <input
+                        id="contact-date"
+                        name="eventDate"
+                        type="date"
+                        required
+                        value={form.eventDate}
+                        onChange={(e) => setForm({ ...form, eventDate: e.target.value })}
+                        aria-invalid={Boolean(errors.eventDate)}
+                        aria-describedby={errors.eventDate ? 'error-date' : undefined}
+                        className="mt-2.5 w-full border border-hairline bg-void px-4 py-3.5 text-sm text-ivory focus:border-copper focus:outline-none"
+                      />
+                      {errors.eventDate && (
+                        <p id="error-date" className="mt-1.5 text-xs text-copper">
+                          {errors.eventDate}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Event Location */}
+                    <div>
+                      <label
+                        htmlFor="contact-location"
+                        className="block text-xs uppercase tracking-editorial text-ivory"
+                      >
+                        Event Location <span className="text-copper">*</span>
+                      </label>
+                      <input
+                        id="contact-location"
+                        name="eventLocation"
+                        type="text"
+                        required
+                        value={form.eventLocation}
+                        onChange={(e) => setForm({ ...form, eventLocation: e.target.value })}
+                        aria-invalid={Boolean(errors.eventLocation)}
+                        aria-describedby={errors.eventLocation ? 'error-location' : undefined}
+                        placeholder="City / Venue (e.g., Patna, Udaipur)"
+                        className="mt-2.5 w-full border border-hairline bg-void px-4 py-3.5 text-sm text-ivory placeholder:text-muted/60 focus:border-copper focus:outline-none"
+                      />
+                      {errors.eventLocation && (
+                        <p id="error-location" className="mt-1.5 text-xs text-copper">
+                          {errors.eventLocation}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Message */}
+                    <div className="sm:col-span-2">
+                      <label
+                        htmlFor="contact-message"
+                        className="block text-xs uppercase tracking-editorial text-ivory"
+                      >
+                        Event Details &amp; Vision <span className="text-copper">*</span>
+                      </label>
+                      <textarea
+                        id="contact-message"
+                        name="message"
+                        rows={5}
+                        required
+                        value={form.message}
+                        onChange={(e) => setForm({ ...form, message: e.target.value })}
+                        aria-invalid={Boolean(errors.message)}
+                        aria-describedby={errors.message ? 'error-message' : undefined}
+                        placeholder="Share the events you're planning (Haldi, Mehndi, Wedding, Reception), coverage days, or anything close to your heart..."
+                        className="mt-2.5 w-full border border-hairline bg-void px-4 py-3.5 text-sm text-ivory placeholder:text-muted/60 focus:border-copper focus:outline-none"
+                      />
+                      {errors.message && (
+                        <p id="error-message" className="mt-1.5 text-xs text-copper">
+                          {errors.message}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Privacy Note */}
+                  <p className="mt-5 text-xs leading-relaxed text-muted">
+                    Privacy Note: Your event details are used solely to respond to your booking
+                    inquiry and check date availability. Nothing is shared with third parties.
+                  </p>
+
+                  {/* Submit Button */}
+                  <div className="mt-7 flex flex-wrap items-center gap-4">
+                    <button
+                      type="submit"
+                      disabled={status === 'submitting'}
+                      className="inline-flex items-center gap-2.5 border border-copper bg-copper px-7 py-4 text-xs font-medium uppercase tracking-editorial text-void transition-colors hover:bg-copper-soft disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                      <span>
+                        {status === 'submitting'
+                          ? 'Sending Inquiry...'
+                          : endpointConfigured
+                            ? 'Send Booking Inquiry'
+                            : 'Prepare Booking Inquiry'}
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* Delivered via configured backend */}
+                  {status === 'delivered' && (
+                    <div
+                      role="status"
+                      className="mt-6 flex items-start gap-3 border border-copper/50 bg-void p-5 text-sm text-ivory"
+                    >
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-copper" />
+                      <div>
+                        <p className="font-medium">Thank you—your inquiry has been received.</p>
+                        <p className="mt-1 text-xs text-muted">
+                          FRAMVIX Studio will review your dates and follow up shortly.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Honest public-only mode when no backend endpoint is configured */}
+                  {status === 'prepared' && (
+                    <div
+                      role="status"
+                      className="mt-6 border border-copper/50 bg-void p-5 text-sm text-ivory"
+                    >
+                      <p className="font-medium text-copper">
+                        Inquiry Prepared (Direct Delivery Setup Pending)
+                      </p>
+                      <p className="mt-2 text-xs leading-relaxed text-muted">
+                        Direct automated email delivery is not yet connected, so your inquiry has
+                        been formatted below for immediate copy or direct Instagram message:
+                      </p>
+
+                      <div className="mt-4 flex flex-wrap items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={handleCopySummary}
+                          className="inline-flex items-center gap-2 border border-hairline px-4 py-2.5 text-xs uppercase tracking-editorial text-ivory transition-colors hover:border-copper hover:text-copper"
+                        >
+                          {copiedSummary ? (
+                            <>
+                              <Check className="h-3.5 w-3.5 text-copper" />
+                              <span>Copied Inquiry</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3.5 w-3.5" />
+                              <span>Copy Inquiry Details</span>
+                            </>
+                          )}
+                        </button>
+
+                        {whatsappDirectLink && (
+                          <a
+                            href={whatsappDirectLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 border border-copper px-4 py-2.5 text-xs uppercase tracking-editorial text-copper transition-colors hover:bg-copper hover:text-void"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" />
+                            <span>Send via WhatsApp</span>
+                          </a>
+                        )}
+
+                        {mailtoDirectLink && (
+                          <a
+                            href={mailtoDirectLink}
+                            className="inline-flex items-center gap-2 border border-hairline px-4 py-2.5 text-xs uppercase tracking-editorial text-ivory transition-colors hover:border-copper hover:text-copper"
+                          >
+                            <Mail className="h-3.5 w-3.5" />
+                            <span>Send via Email</span>
+                          </a>
+                        )}
+
+                        <a
+                          href={siteConfig.instagramUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 border border-hairline px-4 py-2.5 text-xs uppercase tracking-editorial text-ivory transition-colors hover:border-copper hover:text-copper"
+                        >
+                          <Instagram className="h-3.5 w-3.5 text-copper" />
+                          <span>DM {siteConfig.instagramHandle}</span>
+                        </a>
+                      </div>
+                    </div>
+                  )}
+
+                  {status === 'error' && (
+                    <div
+                      role="alert"
+                      className="mt-6 flex items-start gap-3 border border-copper bg-void p-5 text-sm text-ivory"
+                    >
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-copper" />
+                      <p className="text-xs text-muted">{errorMessage}</p>
+                    </div>
+                  )}
+                </form>
+              </Reveal>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

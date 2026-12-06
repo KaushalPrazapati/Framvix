@@ -1,0 +1,191 @@
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, Instagram, MapPin } from 'lucide-react';
+import { SEO } from '@/components/SEO';
+import { SectionHeading } from '@/components/SectionHeading';
+import { EditorialImage } from '@/components/EditorialImage';
+import { BookingCTA } from '@/components/BookingCTA';
+import { Reveal } from '@/components/Reveal';
+import { siteConfig } from '@/data/siteConfig';
+
+export function AboutPage() {
+  return (
+    <>
+      <SEO
+        title="About FRAMVIX Studio — Behind Every Frame"
+        description="Meet FRAMVIX Studio, a wedding photography and cinematography studio based in Patna, Bihar and available across India."
+        path="/about"
+      />
+
+      {/* Editorial Opening */}
+      <section className="bg-void pb-20 pt-32 sm:pb-28 sm:pt-40">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-6">
+              <SectionHeading
+                eyebrow="About FRAMVIX"
+                title="Behind Every Frame, There's a Story."
+              />
+              <Reveal delay={0.1}>
+                <p className="mt-7 text-base leading-relaxed text-ivory/90 sm:text-lg">
+                  FRAMVIX Studio is a creative wedding photography and cinematography practice based
+                  in Patna, Bihar, documenting celebrations across India.
+                </p>
+                <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
+                  We believe wedding imagery should never feel like a performance. Our role is to
+                  observe with sensitivity, guide gently when needed, and craft photographs and
+                  films that stay emotionally true decades from the day they were made.
+                </p>
+                <div className="mt-7 flex flex-wrap items-center gap-6 border-t border-hairline pt-6 text-xs uppercase tracking-editorial text-muted">
+                  <span className="inline-flex items-center gap-2">
+                    <MapPin className="h-4 w-4 text-copper" />
+                    {siteConfig.locationFull}
+                  </span>
+                </div>
+              </Reveal>
+            </div>
+
+            <div className="lg:col-span-6">
+              <Reveal delay={0.15}>
+                <EditorialImage
+                  src="/media/placeholders/studio-bts.jpg"
+                  alt="Wedding cinematographer with cinema rig inside a heritage stone colonnade"
+                  aspect="portrait"
+                  priority
+                  className="border border-hairline"
+                />
+              </Reveal>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Philosophy, Photography & Cinematography */}
+      <section className="border-t border-hairline bg-charcoal/40 py-20 sm:py-28">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-3 lg:gap-12">
+            <Reveal>
+              <span className="text-[11px] uppercase tracking-widest2 text-copper">
+                Creative Philosophy
+              </span>
+              <h2 className="mt-3 font-serif text-3xl font-light text-ivory">
+                Quiet Presence, Honest Light.
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-muted">
+                Every family carries its own warmth and chaos. Rather than forcing couples into
+                over-rehearsed templates, we step into the natural flow of your celebration—letting
+                genuine emotion dictate the frame.
+              </p>
+            </Reveal>
+
+            <Reveal delay={0.08}>
+              <span className="text-[11px] uppercase tracking-widest2 text-copper">
+                Photography Approach
+              </span>
+              <h2 className="mt-3 font-serif text-3xl font-light text-ivory">
+                Editorial Stillness &amp; Depth.
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-muted">
+                Inspired by classic cinema and fine-art print magazines, our photography prioritizes
+                rich skin tones, expressive shadow, and architectural framing—balancing candid
+                documentary work with unhurried portraits.
+              </p>
+            </Reveal>
+
+            <Reveal delay={0.16}>
+              <span className="text-[11px] uppercase tracking-widest2 text-copper">
+                Cinematography Approach
+              </span>
+              <h2 className="mt-3 font-serif text-3xl font-light text-ivory">
+                Films Built Around Atmosphere.
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-muted">
+                Our films pair natural ambient sound—laughter, vows, music, footsteps—with deliberate
+                camera movement and timeless color grading so every replay transports you right back
+                into the room.
+              </p>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* Founder & Brand Identity Showcase */}
+      <section className="border-t border-hairline bg-void py-20 sm:py-28">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <Reveal>
+                <div className="border border-hairline bg-charcoal p-6 sm:p-10">
+                  <img
+                    src={siteConfig.assets.markDark}
+                    alt="FRAMVIX Studio monogram emblem"
+                    className="mx-auto aspect-square w-full max-w-[300px] object-cover"
+                  />
+                </div>
+              </Reveal>
+            </div>
+
+            <div className="lg:col-span-7">
+              <Reveal delay={0.1}>
+                <span className="text-[11px] uppercase tracking-widest2 text-copper">
+                  Founder &amp; Direction
+                </span>
+                <h2 className="mt-3 font-serif text-3xl font-light text-ivory sm:text-4xl">
+                  Crafted With Intent — {siteConfig.founderHandle}
+                </h2>
+                <p className="mt-5 text-sm leading-relaxed text-muted sm:text-base">
+                  Founded by {siteConfig.founderHandle}, FRAMVIX Studio brings a director&apos;s eye
+                  for composition and mood to Indian weddings—treating every ceremony, portrait, and
+                  highlight film as a singular body of visual work.
+                </p>
+
+                <div className="mt-8 grid grid-cols-1 gap-4 border-t border-hairline pt-8 sm:grid-cols-2">
+                  <div>
+                    <h3 className="text-xs font-medium uppercase tracking-editorial text-ivory">
+                      Primary Services
+                    </h3>
+                    <ul className="mt-3 space-y-2 text-sm text-muted">
+                      {siteConfig.services.slice(0, 4).map((service) => (
+                        <li key={service}>{service}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <h3 className="text-xs font-medium uppercase tracking-editorial text-ivory">
+                      Celebrations Covered
+                    </h3>
+                    <ul className="mt-3 space-y-2 text-sm text-muted">
+                      {siteConfig.services.slice(4).map((service) => (
+                        <li key={service}>{service}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="mt-9 flex flex-wrap items-center gap-4">
+                  <Link
+                    to="/contact"
+                    className="inline-flex items-center gap-2 border border-copper bg-copper px-6 py-3.5 text-xs font-medium uppercase tracking-editorial text-void transition-colors hover:bg-copper-soft"
+                  >
+                    <span>Get in Touch</span>
+                    <ArrowUpRight className="h-4 w-4" />
+                  </Link>
+                  <a
+                    href={siteConfig.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 border border-hairline px-6 py-3.5 text-xs uppercase tracking-editorial text-ivory transition-colors hover:border-copper hover:text-copper"
+                  >
+                    <Instagram className="h-4 w-4 text-copper" />
+                    <span>{siteConfig.instagramHandle}</span>
+                  </a>
+                </div>
+              </Reveal>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <BookingCTA />
+    </>
+  );
+}

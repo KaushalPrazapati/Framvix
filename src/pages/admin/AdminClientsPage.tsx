@@ -1,0 +1,335 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Mail, Plus, ShieldCheck, ShieldOff, X } from 'lucide-react';
+import { SEO } from '@/components/SEO';
+import { AdminLayout } from '@/components/admin/AdminLayout';
+import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/contexts/AuthContext';
+import type { ClientRow } from '@/types/platform';
+
+export function AdminClientsPage() {
+  const { user, role } = useAuth();
+  const [clients, setClients] = useState<ClientRow[]>([]);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<ClientRow | null>(null);
+  const [fullName, setFullName] = useState('');
+  const [partnerName, setPartnerName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [city, setCity] = useState('');
+  const [notes, setNotes] = useState('');
+  const [feedback, setFeedback] = useState('');
+
+  const loadClients = useCallback(async () => {
+    if (!supabase) return;
+    const { data } = await supabase
+      .from('clients')
+      .select('*')
+      .order('created_at', { ascending: false });
+    setClients((data as ClientRow[]) ?? []);
+  }, []);
+
+  useEffect(() => {
+    void loadClients();
+  }, [loadClients]);
+
+  const openModal = (client?: ClientRow) => {
+    if (client) {
+      setEditing(client);
+      setFullName(client.full_name);
+      setPartnerName(client.partner_name ?? '');
+      setEmail(client.email);
+      setPhone(client.phone ?? '');
+      setCity(client.city ?? '');
+      setNotes(client.notes ?? '');
+    } else {
+      setEditing(null);
+      setFullName('');
+      setPartnerName('');
+      setEmail('');
+      setPhone('');
+      setCity('');
+      setNotes('');
+    }
+    setModalOpen(true);
+  };
+
+  const handleSave = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!supabase) return;
+
+    const payload = {
+      full_name: fullName.trim(),
+      partner_name: partnerName.trim() || null,
+      email: email.trim().toLowerCase(),
+      phone: phone.trim() || null,
+      city: city.trim() || null,
+      notes: notes.trim() || null,
+      created_by: user?.id ?? null,
+    };
+
+    if (editing) {
+      await supabase.from('clients').update(payload).eq('id', editing.id);
+    } else {
+      await supabase.from('clients').insert(payload);
+    }
+
+    setModalOpen(false);
+    await loadClients();
+  };
+
+  const handleInvite = async (client: ClientRow) => {
+    if (!supabase) return;
+    setFeedback('');
+    const { data, error } = await supabase.functions.invoke('invite-client', {
+      body: {
+        clientId: client.id,
+        email: client.email,
+        fullName: client.full_name,
+        redirectTo: `${window.location.origin}/portal/settings`,
+      },
+    });
+
+    if (error || !data?.success) {
+      setFeedback(`Invitation error: ${error?.message ?? data?.error ?? 'Check Edge Function logs'}`);
+    } else {
+      setFeedback(`Portal invitation email sent to ${client.email}.`);
+      await loadClients();
+    }
+  };
+
+  const handleToggleAccess = async (client: ClientRow) => {
+    if (!supabase) return;
+    if (role !== 'ADMIN') {
+      setFeedback('Only Admins may revoke or restore portal access.');
+      return;
+    }
+
+    const { error } = await supabase.functions.invoke('toggle-client-access', {
+      body: {
+        clientId: client.id,
+        userId: client.user_id,
+        enabled: !client.access_enabled,
+      },
+    });
+
+    if (error) {
+      setFeedback(error.message);
+    } else {
+      setFeedback(
+        `${client.full_name}'s portal access is now ${!client.access_enabled ? 'ACTIVE' : 'DISABLED'}.`
+      );
+      await loadClients();
+    }
+  };
+
+  return (
+    <>
+      <SEO title="Clients — Admin | FRAMVIX Studio" description="Manage wedding clients and portal invitations." path="/admin/clients" />
+
+      <AdminLayout>
+        <div className="flex flex-col justify-between gap-4 border-b border-hairline pb-6 sm:flex-row sm:items-end">
+          <div>
+            <span className="text-[11px] uppercase tracking-widest2 text-copper">Client Roster</span>
+            <h1 className="mt-2 font-serif text-4xl font-light text-ivory">Clients &amp; Access.</h1>
+          </div>
+          <button
+            type="button"
+            onClick={() => openModal()}
+            className="inline-flex items-center gap-2 border border-copper bg-copper px-5 py-3 text-xs font-medium uppercase tracking-editorial text-void"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add Client</span>
+          </button>
+        </div>
+
+        {feedback && (
+          <div className="mt-6 border border-copper/50 bg-charcoal p-4 text-xs text-ivory">
+            {feedback}
+          </div>
+        )}
+
+        <div className="mt-6 overflow-x-auto border border-hairline">
+          <table className="w-full min-w-[760px] border-collapse text-left text-xs">
+            <thead className="border-b border-hairline bg-charcoal uppercase tracking-editorial text-copper">
+              <tr>
+                <th className="px-4 py-3">Client</th>
+                <th className="px-4 py-3">Email &amp; Phone</th>
+                <th className="px-4 py-3">Portal Status</th>
+                <th className="px-4 py-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-hairline bg-void">
+              {clients.map((c) => (
+                <tr key={c.id}>
+                  <td className="px-4 py-4">
+                    <p className="font-medium text-ivory">
+                      {c.full_name}
+                      {c.partner_name ? ` & ${c.partner_name}` : ''}
+                    </p>
+                    <p className="text-muted">{c.city || 'Location TBD'}</p>
+                  </td>
+                  <td className="px-4 py-4">
+                    <p className="text-ivory">{c.email}</p>
+                    <p className="text-muted">{c.phone || '-'}</p>
+                  </td>
+                  <td className="px-4 py-4">
+                    <span
+                      className={`border px-2.5 py-1 text-[10px] uppercase tracking-editorial ${
+                        c.access_enabled
+                          ? 'border-copper/40 text-copper'
+                          : 'border-hairline text-muted'
+                      }`}
+                    >
+                      {c.user_id ? (c.access_enabled ? 'Active' : 'Revoked') : 'Not Invited'}
+                    </span>
+                  </td>
+                  <td className="px-4 py-4">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => openModal(c)}
+                        className="text-ivory underline decoration-copper/60 underline-offset-4"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleInvite(c)}
+                        className="inline-flex items-center gap-1 text-copper hover:text-ivory"
+                      >
+                        <Mail className="h-3.5 w-3.5" />
+                        <span>{c.user_id ? 'Resend Invite' : 'Invite'}</span>
+                      </button>
+                      {role === 'ADMIN' && (
+                        <button
+                          type="button"
+                          onClick={() => void handleToggleAccess(c)}
+                          className="inline-flex items-center gap-1 text-muted hover:text-ivory"
+                        >
+                          {c.access_enabled ? (
+                            <>
+                              <ShieldOff className="h-3.5 w-3.5" />
+                              <span>Revoke</span>
+                            </>
+                          ) : (
+                            <>
+                              <ShieldCheck className="h-3.5 w-3.5 text-copper" />
+                              <span>Restore</span>
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {modalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-void/90 p-4 backdrop-blur-sm">
+            <form
+              onSubmit={handleSave}
+              className="w-full max-w-lg border border-hairline bg-charcoal p-6 sm:p-8"
+            >
+              <div className="flex items-center justify-between border-b border-hairline pb-4">
+                <h2 className="font-serif text-2xl text-ivory">
+                  {editing ? 'Edit Client' : 'Create Client'}
+                </h2>
+                <button type="button" onClick={() => setModalOpen(false)}>
+                  <X className="h-4 w-4 text-muted" />
+                </button>
+              </div>
+
+              <div className="mt-5 space-y-4">
+                <div>
+                  <label className="text-[11px] uppercase tracking-editorial text-muted">
+                    Primary Client Name *
+                  </label>
+                  <input
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] uppercase tracking-editorial text-muted">
+                    Partner Name
+                  </label>
+                  <input
+                    value={partnerName}
+                    onChange={(e) => setPartnerName(e.target.value)}
+                    className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] uppercase tracking-editorial text-muted">
+                    Email *
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-[11px] uppercase tracking-editorial text-muted">
+                      Phone
+                    </label>
+                    <input
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] uppercase tracking-editorial text-muted">
+                      City
+                    </label>
+                    <input
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="text-[11px] uppercase tracking-editorial text-muted">
+                    Notes
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-6 flex justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="border border-hairline px-4 py-2 text-xs uppercase tracking-editorial text-muted"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="border border-copper bg-copper px-5 py-2 text-xs font-medium uppercase tracking-editorial text-void"
+                >
+                  Save Client
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </AdminLayout>
+    </>
+  );
+}
