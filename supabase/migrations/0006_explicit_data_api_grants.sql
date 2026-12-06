@@ -55,6 +55,17 @@ TO anon;
 GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO service_role;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated, service_role;
 
+-- Trusted Edge Functions use service_role for server-side operations.
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO service_role;
+
+-- Trigger functions are not public RPC endpoints; their execute grants are needed
+-- for insert/update paths that fire the associated database triggers.
+GRANT EXECUTE ON FUNCTION public.set_updated_at() TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.handle_new_auth_user() TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.require_invited_auth_user() TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.guard_client_media_asset_update() TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.guard_client_self_update() TO authenticated, service_role;
+
 -- The frontend may update only the profile fields exposed by the client portal.
 -- The service_role still has the table-level privileges needed for server-side
 -- account administration.
