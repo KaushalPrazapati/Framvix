@@ -22,6 +22,7 @@ export function AdminGalleriesPage() {
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [clients, setClients] = useState<ClientRow[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
+  const [formError, setFormError] = useState('');
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [projectId, setProjectId] = useState('');
@@ -56,6 +57,7 @@ export function AdminGalleriesPage() {
   }, [load]);
 
   const openCreate = () => {
+    setFormError('');
     setEditingId(null);
     setProjectId(projects[0]?.id ?? '');
     setClientId('');
@@ -75,6 +77,7 @@ export function AdminGalleriesPage() {
   };
 
   const openEdit = (a: AlbumRow) => {
+    setFormError('');
     setEditingId(a.id);
     setProjectId(a.project_id);
     setClientId(a.projects?.client_id ?? '');
@@ -112,17 +115,26 @@ export function AdminGalleriesPage() {
       created_by: user?.id ?? null,
     };
 
+    setFormError('');
     let albumId = editingId;
 
     if (editingId) {
-      await supabase.from('albums').update(payload).eq('id', editingId);
+      const { error } = await supabase.from('albums').update(payload).eq('id', editingId);
+      if (error) {
+        setFormError(error.message);
+        return;
+      }
     } else {
-      const { data: created } = await supabase.from('albums').insert(payload).select('id').single();
-      albumId = created?.id ?? null;
+      const { data: created, error } = await supabase.from('albums').insert(payload).select('id').single();
+      if (error || !created?.id) {
+        setFormError(error?.message || 'The gallery could not be created.');
+        return;
+      }
+      albumId = created.id;
     }
 
     if (albumId && clientId) {
-      await supabase.from('gallery_permissions').upsert(
+      const { error } = await supabase.from('gallery_permissions').upsert(
         {
           album_id: albumId,
           client_id: clientId,
@@ -136,12 +148,20 @@ export function AdminGalleriesPage() {
         },
         { onConflict: 'album_id,client_id' }
       );
+      if (error) {
+        setFormError(`Gallery saved, but client access could not be assigned: ${error.message}`);
+        return;
+      }
     }
 
     if (albumId && passcode.trim().length > 0) {
-      await supabase.functions.invoke('set-gallery-passcode', {
+      const { error } = await supabase.functions.invoke('set-gallery-passcode', {
         body: { albumId, passcode: passcode.trim(), hint: passcodeHint.trim() || null },
       });
+      if (error) {
+        setFormError(`Gallery saved, but passcode setup failed: ${error.message}`);
+        return;
+      }
     }
 
     setModalOpen(false);
@@ -172,8 +192,18 @@ export function AdminGalleriesPage() {
           </button>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {albums.map((a) => (
+        {albums.length === 0 ? (
+          <div className="mt-8 fvx-empty-state">
+            <div className="max-w-lg">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#d6a36d]/20 bg-[#d6a36d]/[0.08] text-[#e6b987]"><Lock className="h-6 w-6" /></span>
+              <h2 className="mt-5 font-serif text-3xl font-light text-white">No private galleries yet.</h2>
+              <p className="mt-3 text-sm leading-relaxed text-white/50">Create a gallery from an existing project, assign its client access and choose download permissions before publishing.</p>
+              <button type="button" onClick={openCreate} className="fvx-button-primary mt-6">Create a gallery <Plus className="h-4 w-4" /></button>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {albums.map((a) => (
             <article key={a.id} className="flex flex-col justify-between border border-hairline bg-charcoal/50 p-6">
               <div>
                 <div className="flex items-center justify-between text-[10px] uppercase tracking-widest2">
@@ -206,7 +236,8 @@ export function AdminGalleriesPage() {
               </button>
             </article>
           ))}
-        </div>
+          </div>
+        )}
 
         {modalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-void/90 p-4 backdrop-blur-sm">
@@ -222,6 +253,8 @@ export function AdminGalleriesPage() {
                   <X className="h-4 w-4 text-muted" />
                 </button>
               </div>
+
+              {formError && <p role="alert" className="mt-5 rounded-xl border border-red-400/25 bg-red-400/[0.06] p-3 text-xs text-red-200">{formError}</p>}
 
               <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
