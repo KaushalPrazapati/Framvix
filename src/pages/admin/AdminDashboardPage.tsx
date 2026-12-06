@@ -115,7 +115,7 @@ export function AdminDashboardPage() {
                   <Link
                     key={card.label}
                     to={card.to}
-                    className="border border-hairline bg-charcoal/50 p-6 transition-colors hover:border-copper"
+                    className="fvx-surface rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#d6a36d]/35"
                   >
                     <Icon className="h-4 w-4 text-copper" />
                     <p className="mt-4 text-[11px] uppercase tracking-editorial text-muted">
@@ -127,7 +127,7 @@ export function AdminDashboardPage() {
               })}
             </div>
 
-            <div className="border border-hairline bg-charcoal/40 p-6">
+            <div className="fvx-surface p-6 sm:p-7">
               <div className="flex items-center gap-2 text-xs uppercase tracking-widest2 text-copper">
                 <Activity className="h-4 w-4" />
                 <span>Recent Studio Activities</span>
