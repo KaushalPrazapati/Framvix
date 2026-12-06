@@ -4,7 +4,7 @@ import { SEO } from '@/components/SEO';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
-import type { AlbumCategory, AlbumRow, ClientRow, ProjectRow } from '@/types/platform';
+import type { AlbumCategory, AlbumRow, ClientRow, ProjectRow, PublicationPermissionRow } from '@/types/platform';
 
 const GALLERY_CATEGORIES: AlbumCategory[] = [
   'Engagement',
@@ -21,6 +21,7 @@ export function AdminGalleriesPage() {
   const [albums, setAlbums] = useState<AlbumRow[]>([]);
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [clients, setClients] = useState<ClientRow[]>([]);
+  const [publicationPermissions, setPublicationPermissions] = useState<PublicationPermissionRow[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [formError, setFormError] = useState('');
 
@@ -40,17 +41,25 @@ export function AdminGalleriesPage() {
   const [allowOriginal, setAllowOriginal] = useState(false);
   const [allowFavourites, setAllowFavourites] = useState(true);
   const [deliveryStatus, setDeliveryStatus] = useState<AlbumRow['delivery_status']>('CURATING');
+  const [allowWebsitePublication, setAllowWebsitePublication] = useState(false);
+  const [identifiableGuests, setIdentifiableGuests] = useState(false);
+  const [minorsPresent, setMinorsPresent] = useState(false);
+  const [guardianConsentConfirmed, setGuardianConsentConfirmed] = useState(false);
+  const [consentMethod, setConsentMethod] = useState<PublicationPermissionRow['consent_method']>('OFFLINE_RECORD');
+  const [permissionNotes, setPermissionNotes] = useState('');
 
   const load = useCallback(async () => {
     if (!supabase) return;
-    const [aRes, pRes, cRes] = await Promise.all([
+    const [aRes, pRes, cRes, permissionRes] = await Promise.all([
       supabase.from('albums').select('*, projects(title, client_id, event_date)').order('created_at', { ascending: false }),
       supabase.from('projects').select('*').order('created_at', { ascending: false }),
       supabase.from('clients').select('*').order('full_name', { ascending: true }),
+      supabase.from('media_publication_permissions').select('*').order('updated_at', { ascending: false }),
     ]);
     setAlbums((aRes.data as AlbumRow[]) ?? []);
     setProjects((pRes.data as ProjectRow[]) ?? []);
     setClients((cRes.data as ClientRow[]) ?? []);
+    setPublicationPermissions((permissionRes.data as PublicationPermissionRow[]) ?? []);
   }, []);
 
   useEffect(() => {
@@ -75,6 +84,12 @@ export function AdminGalleriesPage() {
     setAllowOriginal(false);
     setAllowFavourites(true);
     setDeliveryStatus('CURATING');
+    setAllowWebsitePublication(false);
+    setIdentifiableGuests(false);
+    setMinorsPresent(false);
+    setGuardianConsentConfirmed(false);
+    setConsentMethod('OFFLINE_RECORD');
+    setPermissionNotes('');
     setModalOpen(true);
   };
 
@@ -96,6 +111,14 @@ export function AdminGalleriesPage() {
     setAllowOriginal(a.allow_original_download);
     setAllowFavourites(a.allow_favourites);
     setDeliveryStatus(a.delivery_status);
+    const linkedClientId = a.projects?.client_id ?? '';
+    const publicationRecord = publicationPermissions.find((permission) => permission.album_id === a.id && permission.client_id === linkedClientId);
+    setAllowWebsitePublication(Boolean(publicationRecord?.website_publication));
+    setIdentifiableGuests(Boolean(publicationRecord?.identifiable_guests_present));
+    setMinorsPresent(Boolean(publicationRecord?.minors_present));
+    setGuardianConsentConfirmed(Boolean(publicationRecord?.minor_or_guardian_consent_confirmed));
+    setConsentMethod(publicationRecord?.consent_method ?? 'OFFLINE_RECORD');
+    setPermissionNotes(publicationRecord?.permission_notes ?? '');
     setModalOpen(true);
   };
 
@@ -160,6 +183,51 @@ export function AdminGalleriesPage() {
       }
     }
 
+    const projectClientId = selectedProject?.client_id ?? '';
+    if (allowWebsitePublication && !projectClientId) {
+      setFormError('Link the correct client to this project before recording website-publication permission.');
+      return;
+    }
+    if (allowWebsitePublication && minorsPresent && !guardianConsentConfirmed) {
+      setFormError('Guardian consent must be confirmed before publishing an album containing minors.');
+      return;
+    }
+
+    if (albumId && projectClientId) {
+      const permissionPayload = {
+        project_id: projectId,
+        album_id: albumId,
+        media_id: null,
+        client_id: projectClientId,
+        private_gallery_delivery: true,
+        website_publication: allowWebsitePublication,
+        identifiable_guests_present: identifiableGuests,
+        minors_present: minorsPresent,
+        minor_or_guardian_consent_confirmed: guardianConsentConfirmed,
+        consent_method: consentMethod,
+        consent_confirmed_at: allowWebsitePublication ? new Date().toISOString() : null,
+        permission_notes: permissionNotes.trim() || null,
+        policy_version: '1.0',
+        updated_by: user?.id ?? null,
+      };
+      const { data: existingPermission, error: lookupError } = await supabase
+        .from('media_publication_permissions')
+        .select('id')
+        .eq('album_id', albumId)
+        .eq('client_id', projectClientId)
+        .maybeSingle();
+      if (lookupError) {
+        setFormError('Gallery saved, but publication permission could not be checked: ' + lookupError.message);
+        return;
+      }
+      const permissionResult = existingPermission?.id
+        ? await supabase.from('media_publication_permissions').update(permissionPayload).eq('id', existingPermission.id)
+        : await supabase.from('media_publication_permissions').insert(permissionPayload);
+      if (permissionResult.error) {
+        setFormError('Gallery saved, but publication permission could not be saved: ' + permissionResult.error.message);
+        return;
+      }
+    }
     if (albumId) {
       const { data, error } = await supabase.functions.invoke('set-gallery-passcode', {
         body: {
@@ -436,6 +504,33 @@ export function AdminGalleriesPage() {
                 ))}
               </div>
 
+              <section className="mt-7 border border-copper/30 bg-void/50 p-4 sm:p-5">
+                <div className="flex items-start gap-3">
+                  <input id="website-publication" type="checkbox" checked={allowWebsitePublication} onChange={(e) => setAllowWebsitePublication(e.target.checked)} className="mt-0.5 accent-[#C98245]" />
+                  <div>
+                    <label htmlFor="website-publication" className="text-xs font-semibold text-ivory">Allow selected album on the public FRAMVIX website</label>
+                    <p className="mt-1 text-[11px] leading-relaxed text-muted">This is separate from private client-gallery access. Only use a curated album and record the client’s actual permission before enabling it.</p>
+                  </div>
+                </div>
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <label className="flex items-center gap-2 text-xs text-ivory"><input type="checkbox" checked={identifiableGuests} onChange={(e) => setIdentifiableGuests(e.target.checked)} className="accent-[#C98245]" /><span>Identifiable guests appear</span></label>
+                  <label className="flex items-center gap-2 text-xs text-ivory"><input type="checkbox" checked={minorsPresent} onChange={(e) => setMinorsPresent(e.target.checked)} className="accent-[#C98245]" /><span>Minors appear in this album</span></label>
+                  <label className="flex items-center gap-2 text-xs text-ivory sm:col-span-2"><input type="checkbox" checked={guardianConsentConfirmed} onChange={(e) => setGuardianConsentConfirmed(e.target.checked)} className="accent-[#C98245]" /><span>Parent/guardian permission is confirmed where minors appear</span></label>
+                </div>
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="text-[10px] uppercase tracking-editorial text-muted">Consent evidence method</label>
+                    <select value={consentMethod} onChange={(e) => setConsentMethod(e.target.value as PublicationPermissionRow['consent_method'])} className="mt-1 w-full border border-hairline bg-charcoal px-3 py-2 text-xs text-ivory">
+                      <option value="SIGNED_FORM">Signed form / agreement</option><option value="EMAIL">Email</option><option value="WHATSAPP">WhatsApp</option><option value="WRITTEN_MESSAGE">Other written message</option><option value="OFFLINE_RECORD">Offline record / documented confirmation</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-[10px] uppercase tracking-editorial text-muted">Permission notes (internal)</label>
+                    <input value={permissionNotes} onChange={(e) => setPermissionNotes(e.target.value)} maxLength={500} placeholder="Reference/date (no sensitive details)" className="mt-1 w-full border border-hairline bg-charcoal px-3 py-2 text-xs text-ivory" />
+                  </div>
+                </div>
+                <p className="mt-3 text-[10px] leading-relaxed text-muted">Enabling publication records a studio attestation; it does not itself obtain consent. Keep the signed/email/WhatsApp evidence in your normal records.</p>
+              </section>
               <div className="mt-6 flex justify-end gap-3">
                 <button
                   type="button"
