@@ -187,7 +187,7 @@ export function AdminClientsPage() {
             </div>
           </div>
         ) : (
-          <div className="mt-6 overflow-x-auto border border-hairline">
+          <div className="mt-6 hidden overflow-x-auto border border-hairline sm:block">
           <table className="w-full min-w-[760px] border-collapse text-left text-xs">
             <thead className="border-b border-hairline bg-charcoal uppercase tracking-editorial text-copper">
               <tr>
@@ -266,6 +266,35 @@ export function AdminClientsPage() {
               ))}
             </tbody>
           </table>
+          </div>
+          <div className="mt-6 space-y-3 sm:hidden">
+            {clients.map((client) => (
+              <article key={client.id} className="rounded-2xl border border-white/[0.09] bg-white/[0.025] p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-white">
+                      {client.full_name}{client.partner_name ? ` & ${client.partner_name}` : ''}
+                    </p>
+                    <p className="mt-1 truncate text-xs text-white/50">{client.email}</p>
+                    <p className="mt-1 text-xs text-white/35">{client.phone || 'No phone'} · {client.city || 'Location TBD'}</p>
+                  </div>
+                  <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider ${client.user_id ? client.access_enabled ? 'border-emerald-400/25 bg-emerald-400/[0.06] text-emerald-200' : 'border-red-400/25 bg-red-400/[0.06] text-red-200' : 'border-white/10 bg-white/[0.035] text-white/45'}`}>
+                    {client.user_id ? client.access_enabled ? 'Active' : 'Revoked' : 'Not invited'}
+                  </span>
+                </div>
+                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-white/[0.08] pt-3 text-xs">
+                  <button type="button" onClick={() => openModal(client)} className="font-semibold text-white/70 underline decoration-[#d6a36d]/50 underline-offset-4">Edit</button>
+                  <button type="button" disabled={busyClientId === client.id} onClick={() => void handleInvite(client)} className="font-semibold text-[#edc08d] disabled:opacity-50">
+                    {busyClientId === client.id ? 'Working…' : client.user_id ? 'Resend access link' : 'Invite client'}
+                  </button>
+                  {role === 'ADMIN' && client.user_id && (
+                    <button type="button" disabled={busyClientId === client.id} onClick={() => void handleToggleAccess(client)} className="font-semibold text-white/45 disabled:opacity-50">
+                      {client.access_enabled ? 'Revoke access' : 'Restore access'}
+                    </button>
+                  )}
+                </div>
+              </article>
+            ))}
           </div>
         )}
 
