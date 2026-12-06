@@ -10,7 +10,7 @@ Deno.serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-    const pepper = Deno.env.get('GALLERY_PASSCODE_PEPPER') ?? 'framvix-default-pepper-change-me';
+    const pepper = Deno.env.get('GALLERY_PASSCODE_PEPPER') ?? '';
 
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) return jsonResponse({ error: 'Unauthorized' }, 401);
@@ -32,6 +32,10 @@ Deno.serve(async (req) => {
 
     const { albumId, passcode, hint } = await req.json();
     if (!albumId) return jsonResponse({ error: 'albumId is required' }, 400);
+
+    if (passcode && passcode.trim().length > 0 && pepper.length < 32) {
+      return jsonResponse({ error: 'GALLERY_PASSCODE_PEPPER must be configured as a random secret of at least 32 characters.' }, 503);
+    }
 
     const passcode_hash = passcode && passcode.trim().length > 0
       ? await hashPasscode(passcode, pepper)
