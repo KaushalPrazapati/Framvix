@@ -98,7 +98,7 @@ export function PortalLayout({ children }: { children: ReactNode }) {
         )}
       </header>
 
-      <main className="mx-auto max-w-[1440px] px-4 py-7 sm:px-7 sm:py-10 lg:px-10">
+      <main className="portal-content mx-auto max-w-[1440px] px-4 py-7 sm:px-7 sm:py-10 lg:px-10">
         <div className="mb-7 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.19em] text-white/35">
           <Sparkles className="h-3.5 w-3.5 text-[#d6a36d]" />
           Your private FRAMVIX experience
