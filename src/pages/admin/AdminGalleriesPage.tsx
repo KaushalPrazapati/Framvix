@@ -116,6 +116,9 @@ export function AdminGalleriesPage() {
     };
 
     setFormError('');
+    const selectedProject = projects.find((project) => project.id === projectId);
+    const effectiveClientId = clientId || selectedProject?.client_id || '';
+
     let albumId = editingId;
 
     if (editingId) {
@@ -133,11 +136,11 @@ export function AdminGalleriesPage() {
       albumId = created.id;
     }
 
-    if (albumId && clientId) {
+    if (albumId && effectiveClientId) {
       const { error } = await supabase.from('gallery_permissions').upsert(
         {
           album_id: albumId,
-          client_id: clientId,
+          client_id: effectiveClientId,
           can_view: true,
           can_download_preview: allowIndividual,
           can_download_original: allowOriginal,
