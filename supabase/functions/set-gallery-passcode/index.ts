@@ -20,6 +20,16 @@ Deno.serve(async (req) => {
     const { data: caller } = await adminClient.auth.getUser(jwt);
     if (!caller.user) return jsonResponse({ error: 'Invalid session' }, 401);
 
+    const { data: profile } = await adminClient
+      .from('profiles')
+      .select('account_status')
+      .eq('id', caller.user.id)
+      .single();
+
+    if (!profile || profile.account_status !== 'ACTIVE') {
+      return jsonResponse({ error: 'Account access is disabled' }, 403);
+    }
+
     const { data: roleRow } = await adminClient
       .from('user_roles')
       .select('role')
