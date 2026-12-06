@@ -53,7 +53,7 @@ export function StoriesPage() {
             />
           </div>
 
-          {featuredLead ? (
+          {featuredLead && (
             <Reveal className="mt-12">
               <article className="group grid grid-cols-1 overflow-hidden border border-hairline bg-charcoal/50 lg:grid-cols-12">
                 <Link
