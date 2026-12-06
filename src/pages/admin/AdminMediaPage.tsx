@@ -163,33 +163,32 @@ export function AdminMediaPage() {
   };
 
   const handleDelete = async (asset: MediaAssetRow) => {
-    if (!supabase) return;
+    if (!supabase || !window.confirm(`Delete "${asset.title || 'this media asset'}" from the private gallery? This cannot be undone.`)) return;
     setFeedback('');
-    const { error: previewError } = await supabase.storage
-      .from('framvix-previews')
-      .remove([asset.preview_path]);
-    if (previewError) {
-      setFeedback(`Preview file was not deleted: ${previewError.message}`);
-      return;
-    }
 
-    if (asset.original_path) {
-      const { error: originalError } = await supabase.storage
-        .from('framvix-originals')
-        .remove([asset.original_path]);
-      if (originalError) {
-        setFeedback(`Preview was deleted, but the original file needs cleanup: ${originalError.message}`);
-        return;
-      }
-    }
-
+    // Remove the database reference first. Any failed storage cleanup leaves only
+    // an unreferenced object in a private bucket, never a broken gallery item.
     const { error: databaseError } = await supabase.from('media_assets').delete().eq('id', asset.id);
     if (databaseError) {
-      setFeedback(`Storage files were removed, but the media record could not be deleted: ${databaseError.message}`);
+      setFeedback(`Media record was not deleted: ${databaseError.message}`);
       return;
     }
 
-    setFeedback('Media asset deleted.');
+    const cleanup = await Promise.all([
+      supabase.storage.from('framvix-previews').remove([asset.preview_path]),
+      asset.original_path
+        ? supabase.storage.from('framvix-originals').remove([asset.original_path])
+        : Promise.resolve({ error: null }),
+    ]);
+    const cleanupErrors = cleanup
+      .map((result) => result.error?.message)
+      .filter((message): message is string => Boolean(message));
+
+    setFeedback(
+      cleanupErrors.length > 0
+        ? `Gallery item removed. Private storage cleanup needs attention: ${cleanupErrors.join('; ')}`
+        : 'Media asset and private files deleted.'
+    );
     await loadAssets();
   };
 
