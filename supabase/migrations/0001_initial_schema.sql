@@ -614,28 +614,9 @@ BEGIN
 END;
 $$;
 
--- Invitation-only accounts: an auth.users row without invited_at is a public signup
--- or other unapproved creation path and is rejected at the database boundary.
-CREATE OR REPLACE FUNCTION public.require_invited_auth_user()
-RETURNS TRIGGER
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
-BEGIN
-  IF NEW.invited_at IS NULL THEN
-    RAISE EXCEPTION 'FRAMVIX Studio accounts are invitation-only.'
-      USING ERRCODE = '42501';
-  END IF;
-  RETURN NEW;
-END;
-$$;
-
-DROP TRIGGER IF EXISTS require_invited_auth_user ON auth.users;
-CREATE TRIGGER require_invited_auth_user
-  BEFORE INSERT ON auth.users
-  FOR EACH ROW EXECUTE FUNCTION public.require_invited_auth_user();
-
+-- Public signup is disabled in Supabase Auth project settings.
+-- Admin invitations use Supabase's Auth Admin API and remain supported.
+-- Authorization roles are server-managed; every newly invited user receives CLIENT.
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
