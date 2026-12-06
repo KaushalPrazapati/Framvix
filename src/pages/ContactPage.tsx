@@ -187,14 +187,14 @@ export function ContactPage() {
             {/* Left Info Panel */}
             <div className="space-y-8 lg:col-span-5">
               <Reveal>
-                <div className="border border-hairline bg-charcoal/50 p-7 sm:p-9">
+                <div className="fvx-surface p-6 sm:p-9">
                   <h2 className="font-serif text-2xl font-light text-ivory">Studio Details</h2>
                   <p className="mt-3 text-sm leading-relaxed text-muted">
                     Based in Patna, Bihar and available for destination weddings and celebrations
                     across India.
                   </p>
 
-                  <dl className="mt-7 space-y-5 border-t border-hairline pt-6 text-sm">
+                  <dl className="mt-7 space-y-5 border-t border-white/[0.08] pt-6 text-sm">
                     <div className="flex items-start gap-3.5">
                       <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-copper" />
                       <div>
@@ -288,7 +288,7 @@ export function ContactPage() {
                 <form
                   onSubmit={handleSubmit}
                   noValidate
-                  className="border border-hairline bg-charcoal/40 p-6 sm:p-10"
+                  className="fvx-surface p-5 sm:p-8 lg:p-10"
                 >
                   <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     {/* Name */}
@@ -309,7 +309,7 @@ export function ContactPage() {
                         aria-invalid={Boolean(errors.name)}
                         aria-describedby={errors.name ? 'error-name' : undefined}
                         placeholder="Your full name"
-                        className="mt-2.5 w-full border border-hairline bg-void px-4 py-3.5 text-sm text-ivory placeholder:text-muted/60 focus:border-copper focus:outline-none"
+                        className="fvx-field mt-2.5 w-full px-4 py-3.5 text-sm"
                       />
                       {errors.name && (
                         <p id="error-name" className="mt-1.5 text-xs text-copper">
@@ -336,7 +336,7 @@ export function ContactPage() {
                         aria-invalid={Boolean(errors.phone)}
                         aria-describedby={errors.phone ? 'error-phone' : undefined}
                         placeholder="+91 98XXX XXXXX"
-                        className="mt-2.5 w-full border border-hairline bg-void px-4 py-3.5 text-sm text-ivory placeholder:text-muted/60 focus:border-copper focus:outline-none"
+                        className="fvx-field mt-2.5 w-full px-4 py-3.5 text-sm"
                       />
                       {errors.phone && (
                         <p id="error-phone" className="mt-1.5 text-xs text-copper">
@@ -386,7 +386,7 @@ export function ContactPage() {
                         required
                         value={form.eventType}
                         onChange={(e) => setForm({ ...form, eventType: e.target.value })}
-                        className="mt-2.5 w-full border border-hairline bg-void px-4 py-3.5 text-sm text-ivory focus:border-copper focus:outline-none"
+                        className="fvx-field mt-2.5 w-full px-4 py-3.5 text-sm"
                       >
                         {EVENT_TYPES.map((type) => (
                           <option key={type} value={type} className="bg-void text-ivory">
