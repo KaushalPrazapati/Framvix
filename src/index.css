@@ -205,3 +205,31 @@
 ::-webkit-scrollbar-track { background: #09090c; }
 ::-webkit-scrollbar-thumb { border-radius: 999px; background: #34313a; }
 ::-webkit-scrollbar-thumb:hover { background: #c98c57; }
+
+/* Consistent modern surfaces across workspaces. */
+.admin-content article,
+.admin-content fieldset,
+.admin-content > form,
+.portal-content article,
+.portal-content section > div > div[class*="border-hairline"] {
+  border-radius: 1.15rem;
+}
+
+.admin-content input:not([type="checkbox"]),
+.admin-content textarea,
+.admin-content select,
+.portal-content input:not([type="checkbox"]),
+.portal-content textarea,
+.portal-content select {
+  border-radius: 0.75rem;
+}
+
+.admin-content button:not(:disabled),
+.portal-content button:not(:disabled) {
+  transition: transform 180ms var(--fvx-ease), border-color 180ms ease, background 180ms ease;
+}
+
+.admin-content button:not(:disabled):active,
+.portal-content button:not(:disabled):active {
+  transform: scale(0.985);
+}
