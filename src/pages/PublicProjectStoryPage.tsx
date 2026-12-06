@@ -127,7 +127,6 @@ export function PublicProjectStoryPage() {
       </section>
 
       {story.albums.map((album, albumIndex) => {
-        const photoItems = lightboxItems.filter((item) => item.category === album.category);
         return (
           <section key={album.id} className={albumIndex % 2 === 0 ? 'border-t border-hairline bg-charcoal/30 py-16 sm:py-24' : 'border-t border-hairline bg-void py-16 sm:py-24'}>
             <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-12">
