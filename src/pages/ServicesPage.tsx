@@ -3,7 +3,6 @@ import { ArrowUpRight, Camera, Clapperboard, Heart, Images, Users } from 'lucide
 import { SEO } from '@/components/SEO';
 import { BookingCTA } from '@/components/BookingCTA';
 import { Reveal } from '@/components/Reveal';
-import { SectionHeading } from '@/components/SectionHeading';
 
 const services = [
   { icon: Camera, no: '01', title: 'Wedding photography', image: '/media/placeholders/bridal-portrait.jpg', summary: 'A complete still-image record of your celebration—from portraits and rituals to the people who make the day.', details: ['Couple and family portraits', 'Ceremony and candid coverage', 'Details, rituals and celebrations', 'Curated edited photographs'] },
