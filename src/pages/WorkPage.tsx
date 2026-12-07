@@ -52,7 +52,7 @@ export function WorkPage() {
         path="/work"
       />
 
-      <section id="page-content" className="bg-void pb-20 sm:pb-28">
+      <section className="bg-void pb-20 sm:pb-28">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           <PublicPageHero
             eyebrow="Selected Portfolio"
@@ -65,7 +65,7 @@ export function WorkPage() {
             meta="Wedding · Pre-wedding · Celebrations"
           />
 
-          <div className="mt-10">
+          <div id="collection-content" className="mt-10">
             <CategoryFilter
               categories={portfolioCategories}
               active={activeCategory}
