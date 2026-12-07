@@ -123,6 +123,21 @@ Deno.serve(async (req) => {
         }
         const providedHash = await hashPasscode(provided, pepper);
         if (!constantTimeEqual(providedHash, album.passcode_hash)) {
+          const { data: attemptRows, error: attemptError } = await adminClient.rpc(
+            'consume_gallery_passcode_attempt',
+            { p_user_id: userId, p_album_id: albumId }
+          );
+          if (attemptError) {
+            console.error('Passcode attempt limiter failed:', attemptError.message);
+            return jsonResponse({ error: 'Gallery passcode verification is temporarily unavailable.' }, 503);
+          }
+          const attempt = Array.isArray(attemptRows) ? attemptRows[0] : attemptRows;
+          if (!attempt?.allowed) {
+            return jsonResponse({
+              error: 'Too many incorrect passcode attempts. Try again later.',
+              retryAfterSeconds: attempt?.retry_after_seconds ?? 900,
+            }, 429);
+          }
           return jsonResponse({ error: 'Gallery passcode required or incorrect', code: 'PASSCODE_REQUIRED' }, 403);
         }
       }
