@@ -1569,3 +1569,141 @@
   .fvx-portal-art-ring.ring-two,.fvx-portal-mobile-drawer { animation:none; }
   .fvx-portal-app *, .fvx-portal-app *::before, .fvx-portal-app *::after { transition-duration:.01ms !important; }
 }
+
+
+/* Client portal secondary page components */
+.fvx-portal-page-heading {
+  position:relative;
+  margin-bottom:1.6rem;
+  border-bottom:1px solid rgba(255,255,255,.08);
+  padding:0 0 1.35rem;
+}
+.fvx-portal-page-heading::after {
+  position:absolute;
+  right:0;
+  bottom:-1px;
+  width:6rem;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(214,163,109,.65));
+  content:"";
+}
+.fvx-portal-page-heading h1 { margin-top:.55rem; }
+.fvx-portal-page-heading h1 span { color:#d6a36d; }
+.fvx-portal-page-heading > p { max-width:44rem;margin-top:.65rem;color:rgba(255,255,255,.43);font-size:.72rem;line-height:1.75; }
+.fvx-portal-privacy-inline {
+  display:inline-flex;
+  align-items:center;
+  gap:.5rem;
+  margin-top:.9rem;
+  border:1px solid rgba(125,204,152,.15);
+  border-radius:999px;
+  background:rgba(75,153,104,.045);
+  padding:.45rem .7rem;
+  color:rgba(187,224,198,.72);
+  font-size:.55rem;
+  font-weight:700;
+}
+.fvx-portal-collection-intro { display:flex;align-items:center;justify-content:space-between;gap:1rem;color:rgba(255,255,255,.38);font-size:.58rem; }
+.fvx-portal-collection-intro span { display:inline-flex;align-items:center;gap:.4rem; }
+.fvx-portal-event-card {
+  display:flex;
+  align-items:flex-start;
+  gap:1.1rem;
+  border:1px solid rgba(255,255,255,.085);
+  border-radius:1.35rem;
+  background:linear-gradient(115deg,rgba(255,255,255,.04),rgba(255,255,255,.012));
+  padding:1.25rem;
+  box-shadow:0 16px 48px rgba(0,0,0,.14);
+  animation:fvxPortalCardIn 350ms ease both;
+}
+@keyframes fvxPortalCardIn { from { transform:translateY(8px);opacity:0; } to { transform:translateY(0);opacity:1; } }
+.fvx-portal-event-date-rail {
+  display:flex;
+  width:3.6rem;
+  height:4rem;
+  flex:0 0 auto;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  border:1px solid rgba(214,163,109,.2);
+  border-radius:1rem;
+  background:rgba(214,163,109,.07);
+  color:#edc08d;
+}
+.fvx-portal-event-date-rail span { font-family:'Cormorant Garamond',Georgia,serif;font-size:1.8rem;line-height:1; }
+.fvx-portal-event-date-rail small { margin-top:.25rem;font-size:.55rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase; }
+.fvx-portal-event-type,.fvx-portal-event-status {
+  display:inline-flex;
+  align-items:center;
+  border:1px solid rgba(214,163,109,.2);
+  border-radius:999px;
+  background:rgba(214,163,109,.07);
+  padding:.3rem .55rem;
+  color:#e8b782;
+  font-size:.5rem;
+  font-weight:800;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.fvx-portal-event-status { border-color:rgba(255,255,255,.095);background:rgba(255,255,255,.03);color:rgba(255,255,255,.48); }
+.fvx-portal-event-card h2 { margin-top:.7rem;color:#f5f0e8;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.8rem;line-height:1.05; }
+.fvx-portal-event-meta { display:flex;flex-wrap:wrap;gap:.65rem 1rem;margin-top:.75rem;color:rgba(255,255,255,.48);font-size:.62rem; }
+.fvx-portal-event-meta span { display:inline-flex;align-items:center;gap:.4rem; }
+.fvx-portal-event-meta svg { color:#d6a36d; }
+.fvx-portal-event-note { margin-top:.8rem;border-top:1px solid rgba(255,255,255,.06);padding-top:.7rem;color:rgba(255,255,255,.43);font-size:.61rem;line-height:1.65; }
+.fvx-portal-event-note strong { color:rgba(255,255,255,.75); }
+.fvx-portal-delivery-chip { display:inline-flex;flex:0 0 auto;align-items:center;gap:.4rem;border:1px solid rgba(130,193,153,.15);border-radius:999px;background:rgba(91,160,112,.055);padding:.42rem .6rem;color:rgba(174,220,188,.75);font-size:.5rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase; }
+.fvx-portal-download-card {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:1rem;
+  border:1px solid rgba(255,255,255,.085);
+  border-radius:1.2rem;
+  background:linear-gradient(145deg,rgba(255,255,255,.04),rgba(255,255,255,.012));
+  padding:1rem;
+  box-shadow:0 14px 42px rgba(0,0,0,.13);
+}
+.fvx-portal-download-icon { display:flex;width:2.6rem;height:2.6rem;flex:0 0 auto;align-items:center;justify-content:center;border:1px solid rgba(214,163,109,.2);border-radius:.85rem;background:rgba(214,163,109,.08);color:#e7b783; }
+.fvx-portal-download-card h3 { overflow:hidden;color:rgba(255,255,255,.88);font-family:'Cormorant Garamond',Georgia,serif;font-size:1.35rem;text-overflow:ellipsis;white-space:nowrap; }
+.fvx-portal-download-card p { margin-top:.2rem;color:rgba(255,255,255,.38);font-size:.55rem; }
+.fvx-portal-download-permissions { grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.45rem; }
+.fvx-portal-download-permissions span { display:inline-flex;align-items:center;gap:.35rem;border:1px solid rgba(255,255,255,.07);border-radius:999px;background:rgba(255,255,255,.025);padding:.35rem .5rem;color:rgba(255,255,255,.35);font-size:.52rem; }
+.fvx-portal-download-permissions span.is-enabled { border-color:rgba(125,204,152,.15);background:rgba(75,153,104,.045);color:rgba(187,224,198,.75); }
+.fvx-portal-download-open { grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,.07);padding-top:.7rem;color:#e7b783;font-size:.58rem;font-weight:800; }
+.fvx-portal-gallery-hero { position:relative;border-color:rgba(255,255,255,.09);padding-bottom:1.5rem; }
+.fvx-portal-gallery-hero h1 { max-width:50rem; }
+.fvx-portal-security-banner { border-color:rgba(125,169,220,.15)!important;border-radius:1rem!important;background:rgba(87,130,184,.045)!important;color:rgba(207,222,240,.66)!important;line-height:1.7; }
+.fvx-portal-security-banner svg { color:#9fc5ee!important; }
+.fvx-portal-filterbar { align-items:center;border:1px solid rgba(255,255,255,.065);border-radius:999px;background:rgba(255,255,255,.02);padding:.3rem;width:max-content;max-width:100%; }
+.fvx-portal-filterbar button { min-height:2.25rem;border-radius:999px;padding:.55rem .85rem;font-size:.57rem;font-weight:800;letter-spacing:.1em; }
+.fvx-portal-media-card { overflow:hidden;border-radius:1.15rem!important;background:linear-gradient(145deg,#191a20,#101115)!important;transition:transform 200ms ease,border-color 200ms ease,box-shadow 200ms ease; }
+.fvx-portal-media-card:hover { transform:translateY(-2px);border-color:rgba(214,163,109,.22)!important;box-shadow:0 20px 55px rgba(0,0,0,.22)!important; }
+.fvx-portal-media-card > button[class*="aspect"] { background:#17181d; }
+.fvx-portal-media-card img { transition:transform 600ms cubic-bezier(.22,1,.36,1); }
+.fvx-portal-media-card > div:last-child { border-top:1px solid rgba(255,255,255,.06); }
+.fvx-portal-unlock-card { overflow:hidden;border-color:rgba(214,163,109,.2)!important;border-radius:1.6rem!important;background:radial-gradient(ellipse at 50% 0%,rgba(214,163,109,.1),transparent 70%),linear-gradient(145deg,#19191f,#101115)!important;box-shadow:0 28px 90px rgba(0,0,0,.3)!important; }
+.fvx-portal-unlock-card input { letter-spacing:.1em; }
+.fvx-portal-main .fvx-portal-unlock-card button[type="submit"] { min-height:3rem; }
+.fvx-portal-main .fvx-portal-gallery-hero h1 { font-size:clamp(2.3rem,4vw,3.6rem); }
+.fvx-portal-main form[class*="border"] { padding:1.3rem; }
+.fvx-portal-main form[class*="border"] h2,
+.fvx-portal-main [class*="bg-charcoal/40"][class*="p-6"] h2 { font-family:'Cormorant Garamond',Georgia,serif;font-size:1.65rem;letter-spacing:-.02em; }
+.fvx-portal-main label { line-height:1.55; }
+.fvx-portal-main button:disabled { cursor:not-allowed;opacity:.55; }
+@media (max-width: 767px) {
+  .fvx-portal-event-card { flex-wrap:wrap;gap:.8rem;padding:1rem; }
+  .fvx-portal-event-card > div:nth-child(2) { min-width:calc(100% - 4.5rem); }
+  .fvx-portal-event-card h2 { font-size:1.5rem; }
+  .fvx-portal-delivery-chip { margin-left:4.4rem; }
+  .fvx-portal-filterbar { width:100%;overflow-x:auto;justify-content:flex-start;border-radius:1rem; }
+  .fvx-portal-filterbar button { flex:0 0 auto;padding:.55rem .7rem; }
+  .fvx-portal-download-card { grid-template-columns:minmax(0,1fr); }
+  .fvx-portal-download-permissions,.fvx-portal-download-open { grid-column:1; }
+  .fvx-portal-gallery-hero { gap:1rem; }
+  .fvx-portal-gallery-hero > button { width:100%;justify-content:center; }
+  .fvx-portal-collection-intro { flex-wrap:wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fvx-portal-event-card { animation:none; }
+  .fvx-portal-media-card,.fvx-portal-media-card img { transition:none; }
+}
