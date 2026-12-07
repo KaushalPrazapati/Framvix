@@ -5,6 +5,7 @@ import { SectionHeading } from '@/components/SectionHeading';
 import { BookingCTA } from '@/components/BookingCTA';
 import { Reveal } from '@/components/Reveal';
 import { siteConfig } from '@/data/siteConfig';
+import { portfolioFrames } from '@/data/portfolio';
 
 export function AboutPage() {
   return (
@@ -45,9 +46,19 @@ export function AboutPage() {
 
             <div className="lg:col-span-6">
               <Reveal delay={0.15}>
-                <div className="relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[radial-gradient(circle_at_50%_35%,rgba(214,163,109,0.16),transparent_55%),linear-gradient(145deg,#19181c,#09090c)] p-8">
-                  <div aria-hidden="true" className="absolute inset-5 rounded-[1.5rem] border border-white/[0.07]" />
-                  <img src={siteConfig.assets.markDark} alt="FRAMVIX Studio brand mark" className="relative z-10 h-52 w-52 rounded-2xl object-contain shadow-2xl sm:h-64 sm:w-64" />
+                <div className="fvx-about-image-panel relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[radial-gradient(circle_at_50%_35%,rgba(214,163,109,0.16),transparent_55%),linear-gradient(145deg,#19181c,#09090c)]">
+                  <img
+                    src={aboutFrame?.src ?? siteConfig.assets.markDark}
+                    alt={aboutFrame?.alt ?? "FRAMVIX Studio brand mark"}
+                    className={`absolute inset-0 h-full w-full object-cover ${aboutFrame ? '' : 'object-contain p-10'}`}
+                    loading="eager"
+                  />
+                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#08090b]/90 via-[#08090b]/10 to-[#08090b]/10" />
+                  <div aria-hidden="true" className="absolute inset-5 rounded-[1.5rem] border border-white/[0.1]" />
+                  <div className="absolute bottom-8 left-8 right-8 z-10">
+                    <span className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#edc08d]">The FRAMVIX perspective</span>
+                    <p className="mt-2 max-w-sm font-serif text-3xl font-light leading-tight text-white sm:text-4xl">The feeling is in the details.</p>
+                  </div>
                 </div>
               </Reveal>
             </div>
