@@ -37,7 +37,7 @@ export function PublicPageHero({
             <span className="fvx-public-page-meta-dot"/>
             <span>Stories worth reliving</span>
           </div>
-          <a href="#page-content" className="fvx-public-page-scroll">
+          <a href="#collection-content" className="fvx-public-page-scroll">
             Explore the collection <ArrowDown className="h-3.5 w-3.5"/>
           </a>
         </div>
