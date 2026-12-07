@@ -99,24 +99,33 @@ Deno.serve(async (req) => {
     let ownsProject = false;
 
     if (role === 'CLIENT') {
-      const [{ data: clientRow }, { data: permissionRow }] = await Promise.all([
-        adminClient
-          .from('clients')
-          .select('id, access_enabled')
-          .eq('user_id', userData.user.id)
-          .maybeSingle(),
-        adminClient
-          .from('gallery_permissions')
-          .select('can_view, can_download_album, can_download_original, expires_at')
-          .eq('album_id', albumId)
-          .eq('client_id', clientRow?.id ?? '')
-          .maybeSingle(),
-      ]);
+      const { data: clientRow, error: clientLookupError } = await adminClient
+        .from('clients')
+        .select('id, access_enabled')
+        .eq('user_id', userData.user.id)
+        .maybeSingle();
 
+      if (clientLookupError) {
+        console.error('Client gallery access lookup failed:', clientLookupError.message);
+        return jsonResponse({ error: 'Could not verify client gallery access.' }, 500);
+      }
       if (!clientRow?.access_enabled) {
         return jsonResponse({ error: 'Client portal access is disabled.' }, 403);
       }
+
       clientId = clientRow.id;
+      const { data: permissionRow, error: permissionLookupError } = await adminClient
+        .from('gallery_permissions')
+        .select('can_view, can_download_album, can_download_original, expires_at')
+        .eq('album_id', albumId)
+        .eq('client_id', clientRow.id)
+        .maybeSingle();
+
+      if (permissionLookupError) {
+        console.error('Client gallery permission lookup failed:', permissionLookupError.message);
+        return jsonResponse({ error: 'Could not verify gallery download permissions.' }, 500);
+      }
+
       permission = permissionRow;
       ownsProject = album.projects?.client_id === clientRow.id;
 
