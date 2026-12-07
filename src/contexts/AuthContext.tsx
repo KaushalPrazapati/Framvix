@@ -155,7 +155,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isActiveAccount = Boolean(
     session?.user &&
       profile?.account_status === 'ACTIVE' &&
-      (role !== 'CLIENT' || (clientRecord?.access_enabled ?? true))
+      (role !== 'CLIENT' || clientRecord?.access_enabled === true)
   );
 
   const value = useMemo<AuthContextValue>(
