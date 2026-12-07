@@ -5,7 +5,6 @@ import { SEO } from '@/components/SEO';
 import { CinematicHero } from '@/components/CinematicHero';
 import { SectionHeading } from '@/components/SectionHeading';
 import { EditorialImage } from '@/components/EditorialImage';
-import { ProjectCard } from '@/components/ProjectCard';
 import { StoryCard } from '@/components/StoryCard';
 import { BookingCTA } from '@/components/BookingCTA';
 import { Reveal } from '@/components/Reveal';
@@ -14,7 +13,6 @@ import { VideoModal } from '@/components/VideoModal';
 import { portfolioFrames } from '@/data/portfolio';
 import { weddingStories } from '@/data/stories';
 import { filmsCatalog } from '@/data/films';
-import { siteConfig } from '@/data/siteConfig';
 import type { FilmItem, MediaAsset } from '@/types/content';
 
 const services = [

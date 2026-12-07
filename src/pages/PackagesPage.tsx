@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Check, ClipboardList, Camera, Clapperboard, Layers } from 'lucide-react';
+import { ArrowRight, Check, ClipboardList, Camera, Clapperboard, Layers } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { PublicPageHero } from '@/components/PublicPageHero';
 import { BookingCTA } from '@/components/BookingCTA';
