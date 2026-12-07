@@ -259,7 +259,7 @@ export function AdminClientsPage() {
                         <Mail className="h-3.5 w-3.5" />
                         <span>{busyClientId === c.id ? 'Working…' : c.user_id ? 'Resend Access Link' : 'Invite'}</span>
                       </button>
-                      {role === 'ADMIN' && (
+                      {role === 'ADMIN' && c.user_id && (
                         <button
                           type="button"
                           onClick={() => void handleToggleAccess(c)}
