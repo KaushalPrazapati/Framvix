@@ -1,377 +1,201 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Play } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Play } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { CinematicHero } from '@/components/CinematicHero';
-import { SectionHeading } from '@/components/SectionHeading';
 import { EditorialImage } from '@/components/EditorialImage';
-import { ProjectCard } from '@/components/ProjectCard';
-import { StoryCard } from '@/components/StoryCard';
-import { BookingCTA } from '@/components/BookingCTA';
+import { SectionHeading } from '@/components/SectionHeading';
 import { Reveal } from '@/components/Reveal';
-import { Lightbox } from '@/components/Lightbox';
 import { VideoModal } from '@/components/VideoModal';
-import { portfolioFrames } from '@/data/portfolio';
-import { weddingStories } from '@/data/stories';
+import { BookingCTA } from '@/components/BookingCTA';
 import { filmsCatalog } from '@/data/films';
-import { testimonials } from '@/data/testimonials';
-import type { FilmItem, MediaAsset } from '@/types/content';
+import { portfolioFrames } from '@/data/portfolio';
 import { siteConfig } from '@/data/siteConfig';
+import type { FilmItem } from '@/types/content';
 
-const whyFramvixPillars = [
-  {
-    number: '01',
-    title: 'Emotion-Driven Storytelling',
-    description:
-      'We watch for the unspoken gestures—a parent’s quiet breath, a fleeting glance during the pheras, and laughter that cannot be staged.',
-  },
-  {
-    number: '02',
-    title: 'Creative Visual Direction',
-    description:
-      'Every frame is composed with architectural balance, intentional negative space, and timeless shadow-and-light depth.',
-  },
-  {
-    number: '03',
-    title: 'Attention to Detail',
-    description:
-      'From heirloom weave and dark mehndi to ambient candlelight, we document the textures that bring your memory back in full.',
-  },
-  {
-    number: '04',
-    title: 'Professional Photography',
-    description:
-      'True-to-skin color science and fine-art darkroom restraint so your photographs feel dignified decades from today.',
-  },
-  {
-    number: '05',
-    title: 'Cinematic Filmmaking',
-    description:
-      'Narrative-led wedding films shaped by natural sound, measured pacing, and atmospheric color grading—never generic highlight templates.',
-  },
-  {
-    number: '06',
-    title: 'Personalized Experiences',
-    description:
-      'We take on select celebrations so every couple receives unhurried preparation, thoughtful guidance, and calm presence on the day.',
-  },
+const offerings = [
+  { number: '01', title: 'Wedding photography', description: 'A thoughtful record of the ceremony, the family, the details and everything in between.', image: '/media/placeholders/bridal-portrait.jpg', alt: 'Editorial bridal portrait preview', service: 'Wedding photography' },
+  { number: '02', title: 'Wedding films', description: 'A moving keepsake shaped by atmosphere, natural sound and the emotion of the day.', image: '/media/placeholders/wedding-varmala.jpg', alt: 'Wedding ceremony film preview', service: 'Wedding cinematography' },
+  { number: '03', title: 'Pre-wedding stories', description: 'An unhurried session built around your chemistry, a place you love and a little room to be yourselves.', image: '/media/placeholders/prewedding-river.jpg', alt: 'Pre-wedding photography preview beside a river', service: 'Pre-wedding photography and film' },
+  { number: '04', title: 'Rituals & celebrations', description: 'Mehndi, haldi, engagement, sangeet and the gatherings that make a wedding a family story.', image: '/media/placeholders/mehndi-artistry.jpg', alt: 'Mehndi detail photography preview', service: 'Wedding events and celebrations' },
+];
+
+const process = [
+  { number: '01', title: 'A conversation', copy: 'Tell us your date, venue, events and what matters most to you.' },
+  { number: '02', title: 'A considered plan', copy: 'We shape the coverage, creative direction and deliverables around your celebration.' },
+  { number: '03', title: 'Present, not posed', copy: 'On the day, we work with care—observing the real moments as they unfold.' },
+  { number: '04', title: 'Made to revisit', copy: 'Your selected photographs and films are edited and delivered through a private client experience.' },
+];
+
+const questions = [
+  { q: 'How do we check availability for our wedding date?', a: 'Send us your event date, city or venue, and the functions you are planning through the enquiry form. We will review the details and confirm the next steps directly.' },
+  { q: 'Do you travel outside Patna?', a: 'Yes. FRAMVIX is based in Patna, Bihar and considers celebrations across India. Travel, stay and event logistics are discussed in the written proposal.' },
+  { q: 'Can we book photography and cinematography together?', a: 'Yes. You can request still photography, cinematography or a combined coverage plan. The final crew, schedule and deliverables are confirmed in your quote.' },
+  { q: 'When will we receive our photographs and films?', a: 'Delivery timelines depend on the number of events and the selected deliverables. Your proposal will state the agreed timeline before booking.' },
+  { q: 'Will our photographs be shared publicly?', a: 'No public sharing is assumed. Selected work is published only after the studio records the required client permissions. Private client galleries remain separate.' },
+  { q: 'Can we request an album or additional coverage?', a: 'Share your preferences in the enquiry. Album design, extra event coverage and other additions can be discussed and quoted as part of your coverage plan.' },
 ];
 
 export function HomePage() {
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [activeFilm, setActiveFilm] = useState<FilmItem | null>(null);
-
-  const featuredFrames = portfolioFrames.filter((frame) => frame.featured && !frame.isPlaceholder && !frame.src.includes('/media/placeholders/')).slice(0, 6);
-  const featuredStories = weddingStories.filter((story) => !story.isSampleShowcase && !story.coverImage.includes('/media/placeholders/')).slice(0, 3);
-  const featuredFilms = filmsCatalog.filter((film) => film.sourceType !== 'pending' && !film.isSampleShowcase && !film.poster.includes('/media/placeholders/')).slice(0, 3);
-  const homeCategories = [
-    { label: 'Weddings', detail: 'The rituals, the people, the moments in between.', category: 'Weddings' },
-    { label: 'Pre-weddings', detail: 'A little time together before the forever.', category: 'Pre-Weddings' },
-    { label: 'Engagements', detail: 'The beginning of a new chapter.', category: 'Engagements' },
-    { label: 'Mehndi & celebrations', detail: 'Colour, rhythm, details and unfiltered joy.', category: 'Mehndi' },
-    { label: 'Events', detail: 'The gatherings that become family stories.', category: 'Events' },
-  ];
-
-  const handleOpenProjectLightbox = (item: MediaAsset) => {
-    const idx = featuredFrames.findIndex((f) => f.id === item.id);
-    setLightboxIndex(idx >= 0 ? idx : 0);
-  };
+  const previewFrames = portfolioFrames.slice(0, 4);
+  const previewFilms = filmsCatalog.filter((film) => film.videoUrl && film.sourceType !== 'pending').slice(0, 2);
 
   return (
     <>
       <SEO
         title="FRAMVIX Studio — Wedding Photography & Cinematography | Patna, India"
-        description="Every frame holds a story. FRAMVIX Studio crafts timeless wedding photography and cinematic films from Patna, Bihar — available across India."
+        description="Thoughtful wedding photography and cinematic films from FRAMVIX Studio, Patna. Documenting weddings, pre-weddings and celebrations across India."
         path="/"
       />
-
-      {/* Section 2 — Cinematic Hero */}
       <CinematicHero />
 
-      {/* Section 3 — Brand Introduction */}
-      <section
-        id="brand-introduction"
-        className="border-t border-hairline bg-void py-24 sm:py-32"
-      >
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-12">
-          <div className="lg:col-span-6">
-            <Reveal>
-              <span className="inline-flex items-center gap-3 text-[11px] font-medium uppercase tracking-widest2 text-copper">
-                <span className="h-px w-6 bg-copper/60" aria-hidden="true" />
-                The Philosophy
-              </span>
-              <h2 className="mt-5 font-serif text-4xl font-light leading-[1.1] text-ivory sm:text-5xl lg:text-6xl">
-                Not Just Moments. Stories That Stay.
-              </h2>
-              <p className="mt-7 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-                Every celebration has a rhythm. Every couple has a story. At FRAMVIX Studio, we
-                capture the emotions, details and unforgettable moments that make your story
-                uniquely yours.
-              </p>
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted/85">
-                Rooted in Patna and travelling across India, we work quietly in the midst of the
-                joy—framing weddings with editorial restraint and cinematic honesty.
-              </p>
-              <div className="mt-9">
-                <Link
-                  to="/about"
-                  className="inline-flex items-center gap-2 border-b border-copper/70 pb-1.5 text-xs font-medium uppercase tracking-editorial text-ivory transition-colors hover:border-copper hover:text-copper"
-                >
-                  <span>Discover Our Approach</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            </Reveal>
-          </div>
+      <section id="studio-note" className="fvx-home-note">
+        <div className="fvx-home-container fvx-home-note-grid">
+          <Reveal className="fvx-home-note-copy">
+            <span className="fvx-eyebrow"><i /> A studio for stories</span>
+            <h2>Not just how it looked.<br /><em>How it felt.</em></h2>
+            <p>There is the grand moment everyone waits for. And then there are the quieter ones—the hand held a little tighter, a parent watching from across the room, the laughter between rituals. We make room for both.</p>
+            <p>Based in Patna and working across India, FRAMVIX brings photography and cinema together with a calm, thoughtful approach to your celebration.</p>
+            <Link className="fvx-underlined-link" to="/about">Meet the studio <ArrowUpRight size={15} /></Link>
+          </Reveal>
+          <Reveal className="fvx-home-note-image" delay={0.1}>
+            <EditorialImage src="/media/placeholders/studio-bts.jpg" alt="FRAMVIX studio direction preview" aspect="landscape" className="h-full" />
+            <span className="fvx-image-note">STUDIO PREVIEW / 01</span>
+          </Reveal>
+        </div>
+      </section>
 
-          <div className="lg:col-span-6">
-            <Reveal delay={0.12}>
-              <div className="relative mx-auto flex min-h-[430px] max-w-xl items-center justify-center overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[radial-gradient(circle_at_50%_35%,rgba(214,163,109,0.16),transparent_54%),linear-gradient(145deg,#18171a,#0b0b0e_72%)] p-8 sm:min-h-[500px]">
-                <div aria-hidden="true" className="absolute inset-7 rounded-[1.5rem] border border-white/[0.07]" />
-                <div aria-hidden="true" className="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#d6a36d]/15 sm:h-96 sm:w-96" />
-                <div className="relative z-10 flex flex-col items-center text-center">
-                  <img src={siteConfig.assets.markDark} alt="FRAMVIX Studio brand mark" className="h-40 w-40 rounded-2xl object-contain shadow-[0_25px_80px_rgba(0,0,0,0.35)] sm:h-48 sm:w-48" />
-                  <span className="mt-8 text-[10px] font-bold uppercase tracking-[0.34em] text-[#d6a36d]">The art of remembrance</span>
-                  <p className="mt-3 max-w-xs font-serif text-3xl font-light leading-tight text-white sm:text-4xl">A frame for every feeling.</p>
-                  <span className="mt-5 text-[10px] uppercase tracking-[0.22em] text-white/35">{siteConfig.locationShort} · Available across India</span>
+      <section className="fvx-home-services">
+        <div className="fvx-home-container">
+          <div className="fvx-home-section-top">
+            <SectionHeading eyebrow="What we create" title="One celebration. Many ways to remember." subtitle="Choose the coverage that fits your story. Every proposal is shaped around your event schedule and priorities." />
+            <Link to="/services" className="fvx-underlined-link">View all services <ArrowUpRight size={15} /></Link>
+          </div>
+          <div className="fvx-home-offerings">
+            {offerings.map((item) => (
+              <Link key={item.number} to={`/contact?brief=${encodeURIComponent(`I am interested in ${item.service}.`)}`} className="fvx-home-offering">
+                <div className="fvx-home-offering-image">
+                  <img src={item.image} alt={item.alt} loading="lazy" />
+                  <span>{item.number}</span>
+                  <ArrowUpRight className="fvx-home-offering-arrow" size={18} />
                 </div>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* Section 4 — Featured Work */}
-      {featuredFrames.length > 0 && (
-      <section className="border-t border-hairline bg-charcoal/50 py-24 sm:py-32">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-            <SectionHeading
-              eyebrow="Selected Portfolio"
-              title="A Collection of Beautiful Stories."
-              subtitle="Editorial frames curated across weddings, pre-weddings, and intimate celebrations."
-            />
-            <Reveal delay={0.1}>
-              <Link
-                to="/work"
-                className="inline-flex items-center gap-2 border border-hairline px-6 py-3.5 text-xs font-medium uppercase tracking-editorial text-ivory transition-colors hover:border-copper hover:text-copper"
-              >
-                <span>Explore All Work</span>
-                <ArrowUpRight className="h-4 w-4" />
+                <div className="fvx-home-offering-copy">
+                  <h3>{item.title}</h3>
+                  <p>{item.description}</p>
+                  <span>Explore coverage <ArrowRight size={14} /></span>
+                </div>
               </Link>
-            </Reveal>
-          </div>
-
-          <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-7">
-            {featuredFrames.map((item, idx) => {
-              const spanClasses = [
-                'md:col-span-7',
-                'md:col-span-5',
-                'md:col-span-5',
-                'md:col-span-7',
-                'md:col-span-6',
-                'md:col-span-6',
-              ];
-              return (
-                <Reveal key={item.id} delay={(idx % 2) * 0.08} className={spanClasses[idx] ?? 'md:col-span-6'}>
-                  <ProjectCard item={item} onSelect={handleOpenProjectLightbox} className="h-full" />
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-      )}
-
-      {/* Section 5 — Photography Categories */}
-      <section className="border-t border-white/[0.07] bg-[#0d0d11] py-24 sm:py-32">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <SectionHeading
-            eyebrow="What we capture"
-            title="Every celebration has its own rhythm."
-            subtitle="Explore the kind of stories we love to frame. The portfolio will feature only photographs and films from real FRAMVIX assignments."
-          />
-          <div className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {homeCategories.map((category, index) => (
-              <Reveal key={category.category} delay={index * 0.05}>
-                <Link
-                  to={`/work?category=${encodeURIComponent(category.category)}`}
-                  className="group flex h-full min-h-[190px] flex-col justify-between rounded-2xl border border-white/[0.08] bg-gradient-to-br from-white/[0.055] to-white/[0.015] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#d6a36d]/35 hover:from-[#d6a36d]/[0.09]"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold tracking-[0.22em] text-[#d6a36d]">0{index + 1}</span>
-                    <ArrowUpRight className="h-4 w-4 text-white/35 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#edc08d]" />
-                  </div>
-                  <div>
-                    <h3 className="font-serif text-2xl font-light text-white">{category.label}</h3>
-                    <p className="mt-2 text-xs leading-relaxed text-white/45">{category.detail}</p>
-                  </div>
-                </Link>
-              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Section 6 — Wedding Stories */}
-      {featuredStories.length > 0 && (
-      <section className="border-t border-hairline bg-charcoal/40 py-24 sm:py-32">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-            <SectionHeading
-              eyebrow="Editorial Journals"
-              title="Every Love Story Deserves Its Own Frame."
-              subtitle="Step inside complete celebrations—told chapter by chapter through still photographs and motion."
-            />
-            <Reveal delay={0.1}>
-              <Link
-                to="/stories"
-                className="inline-flex items-center gap-2 border border-hairline px-6 py-3.5 text-xs font-medium uppercase tracking-editorial text-ivory transition-colors hover:border-copper hover:text-copper"
-              >
-                <span>All Wedding Stories</span>
-                <ArrowUpRight className="h-4 w-4" />
+      <section className="fvx-home-work">
+        <div className="fvx-home-container">
+          <div className="fvx-home-section-top">
+            <SectionHeading eyebrow="A visual preview" title="Frames that hold a feeling." subtitle="A glimpse into the visual direction and image treatments we love. Replace these studio previews with approved FRAMVIX assignments before launch." />
+            <Link to="/work" className="fvx-underlined-link">Open the portfolio <ArrowUpRight size={15} /></Link>
+          </div>
+          <div className="fvx-home-work-grid">
+            {previewFrames.map((frame, index) => (
+              <Link key={frame.id} to="/work" className={`fvx-home-frame fvx-home-frame-${index + 1}`}>
+                <img src={frame.src} alt={frame.alt} loading="lazy" />
+                <span className="fvx-home-frame-index">0{index + 1} / PREVIEW</span>
+                <span className="fvx-home-frame-caption">{frame.category}<ArrowUpRight size={16} /></span>
               </Link>
-            </Reveal>
+            ))}
           </div>
+          <p className="fvx-home-disclaimer"><span /> Images shown are studio direction previews, not represented as commissioned client work.</p>
+        </div>
+      </section>
 
-          <div className="mt-14 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
-            {featuredStories.map((story, idx) => (
-              <Reveal key={story.slug} delay={idx * 0.08}>
-                <StoryCard story={story} aspect="landscape" className="h-full" />
-              </Reveal>
+      <section className="fvx-home-films">
+        <div className="fvx-home-container">
+          <div className="fvx-home-section-top">
+            <SectionHeading eyebrow="Motion picture" title="The day, in motion." subtitle="A wedding film should bring you back to the voices, the atmosphere and the feeling—not just the schedule." />
+            <Link to="/films" className="fvx-underlined-link">Visit FRAMVIX Films <ArrowUpRight size={15} /></Link>
+          </div>
+          <div className="fvx-home-film-grid">
+            {previewFilms.map((film) => (
+              <article className="fvx-home-film" key={film.id}>
+                <button type="button" className="fvx-home-film-poster" onClick={() => setActiveFilm(film)} aria-label={`Play studio preview: ${film.title}`}>
+                  <img src={film.poster} alt={film.posterAlt} loading="lazy" />
+                  <span className="fvx-home-film-play"><Play size={20} fill="currentColor" /></span>
+                  <span className="fvx-home-film-duration">{film.duration}</span>
+                </button>
+                <div className="fvx-home-film-meta"><span>{film.category}</span><span>Studio preview</span></div>
+                <h3>{film.title}</h3>
+                <p>{film.description}</p>
+              </article>
             ))}
           </div>
         </div>
       </section>
-      )}
 
-      {/* Section 7 — Cinematic Films */}
-      {featuredFilms.length > 0 && (
-      <section className="border-t border-hairline bg-void py-24 sm:py-32">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-            <SectionHeading
-              eyebrow="Cinematography"
-              title="Feel Every Moment Again."
-              subtitle="Motion studies graded in warm darkroom tones—designed to preserve voice, atmosphere, and emotion."
-            />
-            <Reveal delay={0.1}>
-              <Link
-                to="/films"
-                className="inline-flex items-center gap-2 border border-hairline px-6 py-3.5 text-xs font-medium uppercase tracking-editorial text-ivory transition-colors hover:border-copper hover:text-copper"
-              >
-                <span>Explore Films</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
-            </Reveal>
-          </div>
-
-          <div className="mt-14 grid grid-cols-1 gap-7 lg:grid-cols-3">
-            {featuredFilms.map((film, idx) => (
-              <Reveal key={film.id} delay={idx * 0.08}>
-                <article className="group border border-hairline bg-charcoal/50">
-                  <button
-                    type="button"
-                    onClick={() => setActiveFilm(film)}
-                    aria-label={`Play film: ${film.title}`}
-                    className="relative block w-full overflow-hidden text-left"
-                  >
-                    <EditorialImage
-                      src={film.poster}
-                      alt={film.posterAlt}
-                      aspect="wide"
-                      imgClassName="group-hover:scale-[1.03]"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-void/40 transition-colors duration-300 group-hover:bg-void/25"
-                    />
-                    <span className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-ivory/60 bg-void/70 text-ivory backdrop-blur-sm transition-all duration-300 group-hover:scale-105 group-hover:border-copper group-hover:text-copper">
-                      <Play className="ml-0.5 h-5 w-5" strokeWidth={1.5} />
-                    </span>
-                    <span className="absolute bottom-3 right-3 border border-ivory/20 bg-void/80 px-2.5 py-1 text-[10px] uppercase tracking-editorial text-ivory">
-                      {film.duration}
-                    </span>
-                  </button>
-
-                  <div className="p-6">
-                    <span className="text-[10px] uppercase tracking-widest2 text-copper">
-                      {film.category}
-                    </span>
-                    <h3 className="mt-2 font-serif text-2xl font-light text-ivory">
-                      {film.title}
-                    </h3>
-                    <p className="mt-2 line-clamp-2 text-sm text-muted">{film.description}</p>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-      )}
-
-      {/* Section 8 — Why FRAMVIX */}
-      <section className="border-t border-hairline bg-charcoal/40 py-24 sm:py-32">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <SectionHeading
-            eyebrow="Craft & Ethos"
-            title="Why Couples Choose FRAMVIX."
-            subtitle="No fabricated claims—only deliberate visual craft, sincere presence, and respect for your celebration."
-          />
-
-          <div className="mt-14 grid grid-cols-1 gap-px border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-3">
-            {whyFramvixPillars.map((pillar, idx) => (
-              <Reveal key={pillar.number} delay={idx * 0.05} className="bg-void p-8 sm:p-10">
-                <span className="text-xs font-medium uppercase tracking-widest2 text-copper">
-                  {pillar.number}
-                </span>
-                <h3 className="mt-4 font-serif text-2xl font-light text-ivory">
-                  {pillar.title}
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted">{pillar.description}</p>
+      <section className="fvx-home-process">
+        <div className="fvx-home-container">
+          <SectionHeading eyebrow="The FRAMVIX experience" title="Clear from the first conversation." subtitle="The best work starts with good preparation. Here is how we take an enquiry from an idea to a finished keepsake." />
+          <div className="fvx-home-process-grid">
+            {process.map((step) => (
+              <Reveal key={step.number} className="fvx-home-process-step">
+                <span>{step.number}</span>
+                <h3>{step.title}</h3>
+                <p>{step.copy}</p>
               </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Section 9 — Testimonials (Rendered strictly when real client testimonials are configured) */}
-      {testimonials.length > 0 && (
-        <section className="border-t border-hairline bg-void py-24 sm:py-32">
-          <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-            <SectionHeading eyebrow="Kind Words" title="From Our Couples." align="center" />
-            <div className="mt-14 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-              {testimonials.map((t) => (
-                <blockquote
-                  key={t.id}
-                  className="flex flex-col justify-between border border-hairline bg-charcoal/50 p-8"
-                >
-                  <p className="font-serif text-xl font-light italic leading-relaxed text-ivory">
-                    &ldquo;{t.quote}&rdquo;
-                  </p>
-                  <footer className="mt-6 border-t border-hairline pt-4">
-                    <p className="text-sm font-medium text-ivory">{t.author}</p>
-                    <p className="mt-0.5 text-xs uppercase tracking-editorial text-copper">
-                      {t.context}
-                    </p>
-                  </footer>
-                </blockquote>
-              ))}
-            </div>
+      <section className="fvx-home-trust">
+        <div className="fvx-home-container fvx-home-trust-grid">
+          <div>
+            <span className="fvx-eyebrow"><i /> The FRAMVIX standard</span>
+            <h2>Considered work.<br /><em>Careful delivery.</em></h2>
           </div>
-        </section>
-      )}
+          <div className="fvx-home-trust-list">
+            <p><Check size={17} /> A plan built around your real event schedule</p>
+            <p><Check size={17} /> Photography and films with a consistent visual approach</p>
+            <p><Check size={17} /> Clear deliverables and timelines in your written quote</p>
+            <p><Check size={17} /> Private client delivery and permission-led public publishing</p>
+            <Link to="/packages" className="fvx-link-button fvx-link-button-outline">Explore coverage options <ArrowUpRight size={16} /></Link>
+          </div>
+        </div>
+      </section>
 
-      {/* Section 10 — Booking CTA */}
-      <BookingCTA />
+      <section className="fvx-home-faq">
+        <div className="fvx-home-container fvx-home-faq-grid">
+          <div className="fvx-home-faq-intro">
+            <span className="fvx-eyebrow"><i /> Before you enquire</span>
+            <h2>A few things<br /><em>worth knowing.</em></h2>
+            <p>Have a question not covered here? Send us your details and we will take it from there.</p>
+            <Link to="/contact" className="fvx-underlined-link">Ask the studio <ArrowUpRight size={15} /></Link>
+          </div>
+          <div className="fvx-home-faq-list">
+            {questions.map((item, index) => (
+              <details key={item.q} className="fvx-faq-item" open={index === 0}>
+                <summary><span>{item.q}</span><b aria-hidden="true">+</b></summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
 
-      {/* Lightbox & Film Modal */}
-      <Lightbox
-        items={featuredFrames}
-        currentIndex={lightboxIndex}
-        onClose={() => setLightboxIndex(null)}
-        onNavigate={(next) => setLightboxIndex(next)}
+      <section className="fvx-home-words">
+        <div className="fvx-home-container">
+          <span className="fvx-eyebrow"><i /> A note on trust</span>
+          <h2>Real voices.<br /><em>Never invented.</em></h2>
+          <p>We only publish client words with permission. As approved testimonials are collected, this space will become a home for their own stories—not marketing scripts.</p>
+          <Link to="/contact" className="fvx-text-link">Start a conversation <span>↗</span></Link>
+        </div>
+      </section>
+
+      <BookingCTA
+        headline="Let's make something worth coming back to."
+        description="Tell us the date, the place and the moments you want to keep. We will help you shape the right coverage."
+        ctaLabel="Enquire about your date"
       />
       <VideoModal film={activeFilm} onClose={() => setActiveFilm(null)} />
     </>

@@ -13,7 +13,7 @@ export function Layout() {
   }, [location.pathname]);
 
   return (
-    <div className="fvx-public-shell relative flex min-h-screen flex-col bg-void text-ivory">
+    <div className="fvx-public-shell relative flex min-h-screen flex-col bg-void text-ivory" data-theme="dark">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:border focus:border-copper focus:bg-void focus:px-5 focus:py-3 focus:text-xs focus:uppercase focus:tracking-editorial focus:text-ivory"

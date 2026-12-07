@@ -60,6 +60,8 @@ export const siteConfig = {
   navigation: [
     { label: 'Home', path: '/' },
     { label: 'Work', path: '/work' },
+    { label: 'Services', path: '/services' },
+    { label: 'Packages', path: '/packages' },
     { label: 'Stories', path: '/stories' },
     { label: 'Films', path: '/films' },
     { label: 'About', path: '/about' },

@@ -9,6 +9,8 @@ import { Layout } from '@/components/Layout';
 
 // Public Website
 import { HomePage } from '@/pages/HomePage';
+import { ServicesPage } from '@/pages/ServicesPage';
+import { PackagesPage } from '@/pages/PackagesPage';
 import { WorkPage } from '@/pages/WorkPage';
 import { StoriesPage } from '@/pages/StoriesPage';
 import { StoryDetailPage } from '@/pages/StoryDetailPage';
@@ -62,6 +64,8 @@ export function App() {
               <Route element={<Layout />}>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/work" element={<WorkPage />} />
+                <Route path="/services" element={<ServicesPage />} />
+                <Route path="/packages" element={<PackagesPage />} />
                 <Route path="/stories" element={<StoriesPage />} />
                 <Route path="/stories/project/:slug" element={<PublicProjectStoryPage />} />
                 <Route path="/stories/:slug" element={<StoryDetailPage />} />
