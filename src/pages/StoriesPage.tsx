@@ -57,7 +57,7 @@ export function StoriesPage() {
         path="/stories"
       />
 
-      <section id="page-content" className="bg-void pb-24 sm:pb-32">
+      <section className="bg-void pb-24 sm:pb-32">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           <PublicPageHero
             eyebrow="Wedding Journals"
@@ -70,7 +70,7 @@ export function StoriesPage() {
             meta="Real celebrations · Told with care"
           />
 
-          <div className="mt-10">
+          <div id="collection-content" className="mt-10">
             <CategoryFilter
               categories={categories}
               active={activeCategory}
