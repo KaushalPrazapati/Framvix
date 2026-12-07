@@ -13,16 +13,17 @@ export function AdminSettingsPage() {
   const [instagram, setInstagram] = useState('@framvix_studio');
   const [whatsappNumber, setWhatsappNumber] = useState('');
   const [bookingEmail, setBookingEmail] = useState('');
-  const [grievanceName, setGrievanceName] = useState('[To be designated by studio owner]');
-  const [grievanceEmail, setGrievanceEmail] = useState('[Configure grievance email]');
-  const [legalName, setLegalName] = useState('FRAMVIX Studio');
-  const [legalAddress, setLegalAddress] = useState('[Configure registered address, Patna, Bihar]');
+  const [grievanceName, setGrievanceName] = useState('');
+  const [grievanceEmail, setGrievanceEmail] = useState('');
+  const [legalName, setLegalName] = useState('');
+  const [legalAddress, setLegalAddress] = useState('');
   const [policyVersion, setPolicyVersion] = useState('2026.1');
   const [defaultOriginalDl, setDefaultOriginalDl] = useState(false);
   const [signedUrlTtl, setSignedUrlTtl] = useState(300);
   const [maxUploadMb, setMaxUploadMb] = useState(150);
   const [inquiryRetentionMonths, setInquiryRetentionMonths] = useState(24);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   useEffect(() => {
     if (!supabase) return;
@@ -63,8 +64,9 @@ export function AdminSettingsPage() {
     e.preventDefault();
     if (!supabase || !isAdmin) return;
     setSaved(false);
+    setSaveError('');
 
-    await Promise.all([
+    const results = await Promise.all([
       supabase.from('site_settings').upsert(
         {
           key: 'studio_profile',
@@ -126,6 +128,11 @@ export function AdminSettingsPage() {
       ),
     ]);
 
+    const failed = results.find((result) => result.error);
+    if (failed?.error) {
+      setSaveError(failed.error.message);
+      return;
+    }
     setSaved(true);
   };
 
@@ -336,6 +343,10 @@ export function AdminSettingsPage() {
               </p>
             </div>
           </div>
+
+          {saveError && (
+            <p role="alert" className="rounded-xl border border-red-500/25 bg-red-500/[0.06] px-4 py-3 text-xs text-red-200">Could not save settings: {saveError}</p>
+          )}
 
           {isAdmin && (
             <div className="flex items-center gap-4">

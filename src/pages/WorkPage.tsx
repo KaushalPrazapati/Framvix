@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { SEO } from '@/components/SEO';
-import { SectionHeading } from '@/components/SectionHeading';
+import { Camera, ArrowUpRight } from 'lucide-react';
+import { PublicPageHero } from '@/components/PublicPageHero';
 import { CategoryFilter } from '@/components/CategoryFilter';
 import { GalleryGrid } from '@/components/GalleryGrid';
 import { Lightbox } from '@/components/Lightbox';
@@ -37,10 +38,11 @@ export function WorkPage() {
     }
   };
 
+  const authenticFrames = portfolioFrames.filter((frame) => !frame.isPlaceholder && !frame.src.includes('/media/placeholders/'));
   const filteredFrames = useMemo(() => {
-    if (activeCategory === 'All') return portfolioFrames;
-    return portfolioFrames.filter((frame) => frame.category === activeCategory);
-  }, [activeCategory]);
+    if (activeCategory === 'All') return authenticFrames;
+    return authenticFrames.filter((frame) => frame.category === activeCategory);
+  }, [activeCategory, authenticFrames]);
 
   return (
     <>
@@ -50,15 +52,20 @@ export function WorkPage() {
         path="/work"
       />
 
-      <section className="bg-void pb-20 pt-32 sm:pb-28 sm:pt-40">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <SectionHeading
-            eyebrow="Portfolio"
-            title="Selected Frames."
-            subtitle="A glimpse into the stories we've been fortunate to capture."
+      <section className="bg-void pb-20 sm:pb-28">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+          <PublicPageHero
+            eyebrow="Selected Portfolio"
+            title="Frames with"
+            accent="a feeling."
+            description="A considered collection of weddings, pre-weddings and intimate celebrations—photographed with a documentary eye and an editorial finish."
+            imageSrc={authenticFrames[0]?.src}
+            imageAlt={authenticFrames[0]?.alt ?? "FRAMVIX Studio selected wedding photograph"}
+            imageLabel="A selected frame"
+            meta="Wedding · Pre-wedding · Celebrations"
           />
 
-          <div className="mt-12">
+          <div id="collection-content" className="mt-10">
             <CategoryFilter
               categories={portfolioCategories}
               active={activeCategory}
@@ -76,7 +83,18 @@ export function WorkPage() {
           </div>
 
           <div className="mt-10">
-            <GalleryGrid frames={filteredFrames} onOpenLightbox={(idx) => setLightboxIndex(idx)} />
+            {filteredFrames.length > 0 ? (
+              <GalleryGrid frames={filteredFrames} onOpenLightbox={(idx) => setLightboxIndex(idx)} />
+            ) : (
+              <div className="fvx-empty-state">
+                <div className="max-w-lg">
+                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#d6a36d]/20 bg-[#d6a36d]/[0.08] text-[#e6b987]"><Camera className="h-6 w-6" /></span>
+                  <h2 className="mt-5 font-serif text-3xl font-light text-white sm:text-4xl">The next frame is being prepared.</h2>
+                  <p className="mt-3 text-sm leading-relaxed text-white/50">We publish only real FRAMVIX assignments here. New photographs will appear as soon as the studio curates its next collection.</p>
+                  <a href="/contact" className="fvx-button-secondary mt-6">Plan a shoot <ArrowUpRight className="h-4 w-4" /></a>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>

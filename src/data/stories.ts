@@ -221,11 +221,19 @@ export const weddingStories: WeddingStory[] = [
 ];
 
 export function getStoryBySlug(slug: string): WeddingStory | undefined {
-  return weddingStories.find((story) => story.slug === slug);
+  return weddingStories.find(
+    (story) =>
+      story.slug === slug &&
+      !story.isSampleShowcase &&
+      !story.coverImage.includes('/media/placeholders/')
+  );
 }
 
 export function getNextStory(currentSlug: string): WeddingStory | undefined {
-  const index = weddingStories.findIndex((story) => story.slug === currentSlug);
-  if (index === -1 || weddingStories.length <= 1) return undefined;
-  return weddingStories[(index + 1) % weddingStories.length];
+  const publishedStories = weddingStories.filter(
+    (story) => !story.isSampleShowcase && !story.coverImage.includes('/media/placeholders/')
+  );
+  const index = publishedStories.findIndex((story) => story.slug === currentSlug);
+  if (index === -1 || publishedStories.length <= 1) return undefined;
+  return publishedStories[(index + 1) % publishedStories.length];
 }

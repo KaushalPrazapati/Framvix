@@ -4,7 +4,7 @@ import { SEO } from '@/components/SEO';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
-import type { AlbumCategory, AlbumRow, ClientRow, ProjectRow } from '@/types/platform';
+import type { AlbumCategory, AlbumRow, ClientRow, ProjectRow, PublicationPermissionRow } from '@/types/platform';
 
 const GALLERY_CATEGORIES: AlbumCategory[] = [
   'Engagement',
@@ -21,7 +21,9 @@ export function AdminGalleriesPage() {
   const [albums, setAlbums] = useState<AlbumRow[]>([]);
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [clients, setClients] = useState<ClientRow[]>([]);
+  const [publicationPermissions, setPublicationPermissions] = useState<PublicationPermissionRow[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
+  const [formError, setFormError] = useState('');
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [projectId, setProjectId] = useState('');
@@ -33,22 +35,31 @@ export function AdminGalleriesPage() {
   const [expiresAt, setExpiresAt] = useState('');
   const [passcode, setPasscode] = useState('');
   const [passcodeHint, setPasscodeHint] = useState('');
+  const [removePasscode, setRemovePasscode] = useState(false);
   const [allowIndividual, setAllowIndividual] = useState(true);
   const [allowAlbum, setAllowAlbum] = useState(true);
   const [allowOriginal, setAllowOriginal] = useState(false);
   const [allowFavourites, setAllowFavourites] = useState(true);
   const [deliveryStatus, setDeliveryStatus] = useState<AlbumRow['delivery_status']>('CURATING');
+  const [allowWebsitePublication, setAllowWebsitePublication] = useState(false);
+  const [identifiableGuests, setIdentifiableGuests] = useState(false);
+  const [minorsPresent, setMinorsPresent] = useState(false);
+  const [guardianConsentConfirmed, setGuardianConsentConfirmed] = useState(false);
+  const [consentMethod, setConsentMethod] = useState<PublicationPermissionRow['consent_method']>('OFFLINE_RECORD');
+  const [permissionNotes, setPermissionNotes] = useState('');
 
   const load = useCallback(async () => {
     if (!supabase) return;
-    const [aRes, pRes, cRes] = await Promise.all([
+    const [aRes, pRes, cRes, permissionRes] = await Promise.all([
       supabase.from('albums').select('*, projects(title, client_id, event_date)').order('created_at', { ascending: false }),
       supabase.from('projects').select('*').order('created_at', { ascending: false }),
       supabase.from('clients').select('*').order('full_name', { ascending: true }),
+      supabase.from('media_publication_permissions').select('*').order('updated_at', { ascending: false }),
     ]);
     setAlbums((aRes.data as AlbumRow[]) ?? []);
     setProjects((pRes.data as ProjectRow[]) ?? []);
     setClients((cRes.data as ClientRow[]) ?? []);
+    setPublicationPermissions((permissionRes.data as PublicationPermissionRow[]) ?? []);
   }, []);
 
   useEffect(() => {
@@ -56,6 +67,7 @@ export function AdminGalleriesPage() {
   }, [load]);
 
   const openCreate = () => {
+    setFormError('');
     setEditingId(null);
     setProjectId(projects[0]?.id ?? '');
     setClientId('');
@@ -66,15 +78,23 @@ export function AdminGalleriesPage() {
     setExpiresAt('');
     setPasscode('');
     setPasscodeHint('');
+    setRemovePasscode(false);
     setAllowIndividual(true);
     setAllowAlbum(true);
     setAllowOriginal(false);
     setAllowFavourites(true);
     setDeliveryStatus('CURATING');
+    setAllowWebsitePublication(false);
+    setIdentifiableGuests(false);
+    setMinorsPresent(false);
+    setGuardianConsentConfirmed(false);
+    setConsentMethod('OFFLINE_RECORD');
+    setPermissionNotes('');
     setModalOpen(true);
   };
 
   const openEdit = (a: AlbumRow) => {
+    setFormError('');
     setEditingId(a.id);
     setProjectId(a.project_id);
     setClientId(a.projects?.client_id ?? '');
@@ -85,11 +105,20 @@ export function AdminGalleriesPage() {
     setExpiresAt(a.expires_at ? a.expires_at.slice(0, 10) : '');
     setPasscode('');
     setPasscodeHint(a.passcode_hint ?? '');
+    setRemovePasscode(false);
     setAllowIndividual(a.allow_individual_download);
     setAllowAlbum(a.allow_album_download);
     setAllowOriginal(a.allow_original_download);
     setAllowFavourites(a.allow_favourites);
     setDeliveryStatus(a.delivery_status);
+    const linkedClientId = a.projects?.client_id ?? '';
+    const publicationRecord = publicationPermissions.find((permission) => permission.album_id === a.id && permission.client_id === linkedClientId);
+    setAllowWebsitePublication(Boolean(publicationRecord?.website_publication));
+    setIdentifiableGuests(Boolean(publicationRecord?.identifiable_guests_present));
+    setMinorsPresent(Boolean(publicationRecord?.minors_present));
+    setGuardianConsentConfirmed(Boolean(publicationRecord?.minor_or_guardian_consent_confirmed));
+    setConsentMethod(publicationRecord?.consent_method ?? 'OFFLINE_RECORD');
+    setPermissionNotes(publicationRecord?.permission_notes ?? '');
     setModalOpen(true);
   };
 
@@ -112,20 +141,32 @@ export function AdminGalleriesPage() {
       created_by: user?.id ?? null,
     };
 
+    setFormError('');
+    const selectedProject = projects.find((project) => project.id === projectId);
+    const effectiveClientId = clientId || selectedProject?.client_id || '';
+
     let albumId = editingId;
 
     if (editingId) {
-      await supabase.from('albums').update(payload).eq('id', editingId);
+      const { error } = await supabase.from('albums').update(payload).eq('id', editingId);
+      if (error) {
+        setFormError(error.message);
+        return;
+      }
     } else {
-      const { data: created } = await supabase.from('albums').insert(payload).select('id').single();
-      albumId = created?.id ?? null;
+      const { data: created, error } = await supabase.from('albums').insert(payload).select('id').single();
+      if (error || !created?.id) {
+        setFormError(error?.message || 'The gallery could not be created.');
+        return;
+      }
+      albumId = created.id;
     }
 
-    if (albumId && clientId) {
-      await supabase.from('gallery_permissions').upsert(
+    if (albumId && effectiveClientId) {
+      const { error } = await supabase.from('gallery_permissions').upsert(
         {
           album_id: albumId,
-          client_id: clientId,
+          client_id: effectiveClientId,
           can_view: true,
           can_download_preview: allowIndividual,
           can_download_original: allowOriginal,
@@ -136,12 +177,76 @@ export function AdminGalleriesPage() {
         },
         { onConflict: 'album_id,client_id' }
       );
+      if (error) {
+        setFormError(`Gallery saved, but client access could not be assigned: ${error.message}`);
+        return;
+      }
     }
 
-    if (albumId && passcode.trim().length > 0) {
-      await supabase.functions.invoke('set-gallery-passcode', {
-        body: { albumId, passcode: passcode.trim(), hint: passcodeHint.trim() || null },
+    const projectClientId = selectedProject?.client_id ?? '';
+    if (allowWebsitePublication && !projectClientId) {
+      setFormError('Link the correct client to this project before recording website-publication permission.');
+      return;
+    }
+    if (allowWebsitePublication && minorsPresent && !guardianConsentConfirmed) {
+      setFormError('Guardian consent must be confirmed before publishing an album containing minors.');
+      return;
+    }
+    if (allowWebsitePublication && !permissionNotes.trim()) {
+      setFormError('Add a reference to the signed form, email or WhatsApp evidence before enabling website publication.');
+      return;
+    }
+
+    if (albumId && projectClientId) {
+      const permissionPayload = {
+        project_id: projectId,
+        album_id: albumId,
+        media_id: null,
+        client_id: projectClientId,
+        private_gallery_delivery: true,
+        website_publication: allowWebsitePublication,
+        identifiable_guests_present: identifiableGuests,
+        minors_present: minorsPresent,
+        minor_or_guardian_consent_confirmed: guardianConsentConfirmed,
+        consent_method: consentMethod,
+        consent_confirmed_at: allowWebsitePublication
+          ? publicationPermissions.find((permission) => permission.album_id === albumId && permission.client_id === projectClientId)?.consent_confirmed_at ?? new Date().toISOString()
+          : null,
+        permission_notes: permissionNotes.trim() || null,
+        policy_version: '1.0',
+        updated_by: user?.id ?? null,
+      };
+      const { data: existingPermission, error: lookupError } = await supabase
+        .from('media_publication_permissions')
+        .select('id')
+        .eq('album_id', albumId)
+        .eq('client_id', projectClientId)
+        .maybeSingle();
+      if (lookupError) {
+        setFormError('Gallery saved, but publication permission could not be checked: ' + lookupError.message);
+        return;
+      }
+      const permissionResult = existingPermission?.id
+        ? await supabase.from('media_publication_permissions').update(permissionPayload).eq('id', existingPermission.id)
+        : await supabase.from('media_publication_permissions').insert(permissionPayload);
+      if (permissionResult.error) {
+        setFormError('Gallery saved, but publication permission could not be saved: ' + permissionResult.error.message);
+        return;
+      }
+    }
+    if (albumId) {
+      const { data, error } = await supabase.functions.invoke('set-gallery-passcode', {
+        body: {
+          albumId,
+          passcode: passcode.trim() || null,
+          hint: passcodeHint.trim() || null,
+          clearPasscode: removePasscode,
+        },
       });
+      if (error || !data?.success) {
+        setFormError(`Gallery saved, but passcode settings could not be updated: ${error?.message ?? data?.error ?? 'Unknown error'}`);
+        return;
+      }
     }
 
     setModalOpen(false);
@@ -172,8 +277,18 @@ export function AdminGalleriesPage() {
           </button>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {albums.map((a) => (
+        {albums.length === 0 ? (
+          <div className="mt-8 fvx-empty-state">
+            <div className="max-w-lg">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#d6a36d]/20 bg-[#d6a36d]/[0.08] text-[#e6b987]"><Lock className="h-6 w-6" /></span>
+              <h2 className="mt-5 font-serif text-3xl font-light text-white">No private galleries yet.</h2>
+              <p className="mt-3 text-sm leading-relaxed text-white/50">Create a gallery from an existing project, assign its client access and choose download permissions before publishing.</p>
+              <button type="button" onClick={openCreate} className="fvx-button-primary mt-6">Create a gallery <Plus className="h-4 w-4" /></button>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {albums.map((a) => (
             <article key={a.id} className="flex flex-col justify-between border border-hairline bg-charcoal/50 p-6">
               <div>
                 <div className="flex items-center justify-between text-[10px] uppercase tracking-widest2">
@@ -206,13 +321,14 @@ export function AdminGalleriesPage() {
               </button>
             </article>
           ))}
-        </div>
+          </div>
+        )}
 
         {modalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-void/90 p-4 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-void/90 px-3 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:items-center sm:px-6 sm:py-6">
             <form
               onSubmit={handleSave}
-              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-hairline bg-charcoal p-6 sm:p-8"
+              className="my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-2xl border border-hairline bg-charcoal p-4 shadow-2xl sm:max-h-[calc(100dvh-3rem)] sm:rounded-3xl sm:p-7"
             >
               <div className="flex items-center justify-between border-b border-hairline pb-4">
                 <h2 className="font-serif text-2xl text-ivory">
@@ -222,6 +338,8 @@ export function AdminGalleriesPage() {
                   <X className="h-4 w-4 text-muted" />
                 </button>
               </div>
+
+              {formError && <p role="alert" className="mt-5 rounded-xl border border-red-400/25 bg-red-400/[0.06] p-3 text-xs text-red-200">{formError}</p>}
 
               <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
@@ -321,10 +439,33 @@ export function AdminGalleriesPage() {
                   <input
                     type="password"
                     value={passcode}
-                    onChange={(e) => setPasscode(e.target.value)}
-                    placeholder="Leave blank to keep unchanged"
+                    onChange={(e) => {
+                      setPasscode(e.target.value);
+                      if (e.target.value) setRemovePasscode(false);
+                    }}
+                    placeholder="At least 8 characters"
+                    minLength={8}
+                    maxLength={128}
+                    autoComplete="new-password"
                     className="mt-1 w-full border border-hairline bg-void px-3 py-2 text-xs text-ivory"
                   />
+                  <p className="mt-1.5 text-[10px] leading-relaxed text-muted">
+                    {editingId ? 'Leave blank to keep the current passcode. Enter a new one to replace it.' : 'Use 8–128 characters. The passcode is stored only as a keyed hash.'}
+                  </p>
+                  {editingId && albums.find((album) => album.id === editingId)?.passcode_hash && (
+                    <label className="mt-3 flex items-center gap-2 text-xs text-muted">
+                      <input
+                        type="checkbox"
+                        checked={removePasscode}
+                        onChange={(e) => {
+                          setRemovePasscode(e.target.checked);
+                          if (e.target.checked) setPasscode('');
+                        }}
+                        className="accent-[#C98245]"
+                      />
+                      <span>Remove the extra gallery passcode</span>
+                    </label>
+                  )}
                 </div>
                 <div>
                   <label className="text-[11px] uppercase tracking-editorial text-muted">
@@ -369,6 +510,33 @@ export function AdminGalleriesPage() {
                 ))}
               </div>
 
+              <section className="mt-7 border border-copper/30 bg-void/50 p-4 sm:p-5">
+                <div className="flex items-start gap-3">
+                  <input id="website-publication" type="checkbox" checked={allowWebsitePublication} onChange={(e) => setAllowWebsitePublication(e.target.checked)} className="mt-0.5 accent-[#C98245]" />
+                  <div>
+                    <label htmlFor="website-publication" className="text-xs font-semibold text-ivory">Allow selected album on the public FRAMVIX website</label>
+                    <p className="mt-1 text-[11px] leading-relaxed text-muted">This is separate from private client-gallery access. Only use a curated album and record the client’s actual permission before enabling it.</p>
+                  </div>
+                </div>
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <label className="flex items-center gap-2 text-xs text-ivory"><input type="checkbox" checked={identifiableGuests} onChange={(e) => setIdentifiableGuests(e.target.checked)} className="accent-[#C98245]" /><span>Identifiable guests appear</span></label>
+                  <label className="flex items-center gap-2 text-xs text-ivory"><input type="checkbox" checked={minorsPresent} onChange={(e) => setMinorsPresent(e.target.checked)} className="accent-[#C98245]" /><span>Minors appear in this album</span></label>
+                  <label className="flex items-center gap-2 text-xs text-ivory sm:col-span-2"><input type="checkbox" checked={guardianConsentConfirmed} onChange={(e) => setGuardianConsentConfirmed(e.target.checked)} className="accent-[#C98245]" /><span>Parent/guardian permission is confirmed where minors appear</span></label>
+                </div>
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="text-[10px] uppercase tracking-editorial text-muted">Consent evidence method</label>
+                    <select value={consentMethod} onChange={(e) => setConsentMethod(e.target.value as PublicationPermissionRow['consent_method'])} className="mt-1 w-full border border-hairline bg-charcoal px-3 py-2 text-xs text-ivory">
+                      <option value="SIGNED_FORM">Signed form / agreement</option><option value="EMAIL">Email</option><option value="WHATSAPP">WhatsApp</option><option value="WRITTEN_MESSAGE">Other written message</option><option value="OFFLINE_RECORD">Offline record / documented confirmation</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-[10px] uppercase tracking-editorial text-muted">Permission notes (internal)</label>
+                    <input value={permissionNotes} onChange={(e) => setPermissionNotes(e.target.value)} maxLength={500} placeholder="Reference/date (no sensitive details)" className="mt-1 w-full border border-hairline bg-charcoal px-3 py-2 text-xs text-ivory" />
+                  </div>
+                </div>
+                <p className="mt-3 text-[10px] leading-relaxed text-muted">Enabling publication records a studio attestation; it does not itself obtain consent. Keep the signed/email/WhatsApp evidence in your normal records.</p>
+              </section>
               <div className="mt-6 flex justify-end gap-3">
                 <button
                   type="button"

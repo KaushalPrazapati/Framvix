@@ -601,15 +601,9 @@ BEGIN
   )
   ON CONFLICT (id) DO NOTHING;
 
+  -- Authorization roles are server-managed. User-editable user_metadata is never trusted.
   INSERT INTO public.user_roles (user_id, role)
-  VALUES (
-    NEW.id,
-    CASE
-      WHEN UPPER(COALESCE(NEW.raw_user_meta_data ->> 'role', 'CLIENT')) IN ('ADMIN', 'STAFF', 'CLIENT')
-        THEN UPPER(NEW.raw_user_meta_data ->> 'role')
-      ELSE 'CLIENT'
-    END
-  )
+  VALUES (NEW.id, 'CLIENT')
   ON CONFLICT (user_id) DO NOTHING;
 
   INSERT INTO public.notification_preferences (user_id)
@@ -620,6 +614,9 @@ BEGIN
 END;
 $$;
 
+-- Public signup is disabled in Supabase Auth project settings.
+-- Admin invitations use Supabase's Auth Admin API and remain supported.
+-- Authorization roles are server-managed; every newly invited user receives CLIENT.
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users

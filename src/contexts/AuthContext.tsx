@@ -133,7 +133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { error: 'Supabase authentication is not configured yet.' };
     }
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/portal/settings`,
+      redirectTo: `${window.location.origin}/auth/set-password`,
     });
     return { error: error?.message ?? null };
   }, []);
@@ -155,7 +155,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isActiveAccount = Boolean(
     session?.user &&
       profile?.account_status === 'ACTIVE' &&
-      (role !== 'CLIENT' || (clientRecord?.access_enabled ?? true))
+      (role !== 'CLIENT' || clientRecord?.access_enabled === true)
   );
 
   const value = useMemo<AuthContextValue>(

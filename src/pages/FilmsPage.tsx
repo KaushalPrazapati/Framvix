@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Film, Play } from 'lucide-react';
 import { SEO } from '@/components/SEO';
-import { SectionHeading } from '@/components/SectionHeading';
+import { PublicPageHero } from '@/components/PublicPageHero';
 import { CategoryFilter } from '@/components/CategoryFilter';
 import { EditorialImage } from '@/components/EditorialImage';
 import { VideoModal } from '@/components/VideoModal';
@@ -14,11 +14,12 @@ import type { FilmCategory, FilmItem } from '@/types/content';
 export function FilmsPage() {
   const [activeCategory, setActiveCategory] = useState<FilmCategory>('All');
   const [selectedFilm, setSelectedFilm] = useState<FilmItem | null>(null);
+  const publishedFilms = filmsCatalog.filter((film) => !film.isSampleShowcase && film.sourceType !== 'pending' && !film.poster.includes('/media/placeholders/'));
 
   const filteredFilms = useMemo(() => {
-    if (activeCategory === 'All') return filmsCatalog;
-    return filmsCatalog.filter((film) => film.category === activeCategory);
-  }, [activeCategory]);
+    if (activeCategory === 'All') return publishedFilms;
+    return publishedFilms.filter((film) => film.category === activeCategory);
+  }, [activeCategory, publishedFilms]);
 
   return (
     <>
@@ -28,15 +29,20 @@ export function FilmsPage() {
         path="/films"
       />
 
-      <section className="bg-void pb-24 pt-32 sm:pb-32 sm:pt-40">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <SectionHeading
-            eyebrow="Cinematography"
-            title="Motion That Lets You Live It Again."
-            subtitle="Thoughtfully paced wedding films and visual reels graded in warm darkroom tones."
+      <section className="bg-void pb-24 sm:pb-32">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+          <PublicPageHero
+            eyebrow="FRAMVIX Films"
+            title="A memory in"
+            accent="motion."
+            description="Wedding films shaped around real sound, unhurried moments and the atmosphere of your celebration. Press play and step back into the day."
+            imageSrc={publishedFilms[0]?.poster}
+            imageAlt={publishedFilms[0]?.posterAlt ?? "FRAMVIX Studio cinematic wedding film"}
+            imageLabel="Cinematography"
+            meta="Wedding films · Motion stories"
           />
 
-          <div className="mt-12">
+          <div id="collection-content" className="mt-10">
             <CategoryFilter
               categories={filmCategories}
               active={activeCategory}
@@ -45,6 +51,15 @@ export function FilmsPage() {
             />
           </div>
 
+          {filteredFilms.length === 0 ? (
+            <div className="mt-12 fvx-empty-state">
+              <div className="max-w-lg">
+                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#d6a36d]/20 bg-[#d6a36d]/[0.08] text-[#e6b987]"><Film className="h-6 w-6" /></span>
+                <h2 className="mt-5 font-serif text-3xl font-light text-white sm:text-4xl">A little more time in the edit.</h2>
+                <p className="mt-3 text-sm leading-relaxed text-white/50">Only completed FRAMVIX films will appear here. The next cinematic stories are being prepared for release.</p>
+              </div>
+            </div>
+          ) : (
           <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-2">
             {filteredFilms.map((film, idx) => {
               const isPlayable = Boolean(
@@ -148,6 +163,7 @@ export function FilmsPage() {
               );
             })}
           </div>
+          )}
         </div>
       </section>
 

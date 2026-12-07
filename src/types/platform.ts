@@ -90,6 +90,13 @@ export interface ProjectRow {
   description: string | null;
   cover_path: string | null;
   status: 'PLANNING' | 'SHOOT_COMPLETED' | 'EDITING' | 'GALLERY_LIVE' | 'ARCHIVED';
+  public_story_slug: string | null;
+  public_story_title: string | null;
+  public_story_subtitle: string | null;
+  public_story_intro: string | null;
+  public_story_closing_note: string | null;
+  public_story_published: boolean;
+  public_story_published_at: string | null;
   created_at: string;
 }
 
@@ -214,6 +221,10 @@ export interface PublicationPermissionRow {
   identifiable_guests_present: boolean;
   minor_or_guardian_consent_confirmed: boolean;
   guardian_notes: string | null;
+  minors_present: boolean;
+  consent_method: 'SIGNED_FORM' | 'EMAIL' | 'WHATSAPP' | 'WRITTEN_MESSAGE' | 'OFFLINE_RECORD';
+  consent_confirmed_at: string | null;
+  permission_notes: string | null;
   policy_version: string;
   updated_at: string;
 }

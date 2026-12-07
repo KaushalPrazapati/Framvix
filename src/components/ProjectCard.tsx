@@ -10,14 +10,10 @@ interface ProjectCardProps {
 }
 
 export function ProjectCard({ item, onSelect, className = '' }: ProjectCardProps) {
-  const handleClick = () => {
-    if (onSelect) {
-      onSelect(item);
-    }
-  };
+  const handleClick = () => onSelect?.(item);
 
   return (
-    <article className={`group relative overflow-hidden border border-hairline/70 bg-charcoal ${className}`}>
+    <article className={`group relative overflow-hidden rounded-[1.5rem] border border-white/[0.09] bg-[#141419] shadow-[0_18px_55px_rgba(0,0,0,0.18)] transition-all duration-500 hover:-translate-y-1 hover:border-[#d6a36d]/35 hover:shadow-[0_28px_70px_rgba(0,0,0,0.3)] ${className}`}>
       <button
         type="button"
         onClick={handleClick}
@@ -29,22 +25,17 @@ export function ProjectCard({ item, onSelect, className = '' }: ProjectCardProps
             src={item.src}
             alt={item.alt}
             aspect={item.aspect}
-            imgClassName="group-hover:scale-[1.03]"
+            imgClassName="transition-transform duration-700 group-hover:scale-[1.045]"
           />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-void/85 via-void/15 to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-95"
-          />
-
-          <div className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center border border-ivory/25 bg-void/55 text-ivory opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:opacity-100">
-            <Expand className="h-3.5 w-3.5" strokeWidth={1.5} />
-          </div>
-
-          <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-            <span className="text-[10px] font-medium uppercase tracking-widest2 text-copper">
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/5 to-black/5 opacity-90 transition-opacity duration-500 group-hover:opacity-100" />
+          <span className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/35 text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:opacity-100">
+            <Expand className="h-4 w-4" strokeWidth={1.5} />
+          </span>
+          <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
+            <span className="inline-flex rounded-full border border-[#e6b987]/25 bg-black/30 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.2em] text-[#edc08d] backdrop-blur-md">
               {item.category}
             </span>
-            <h3 className="mt-1.5 font-serif text-xl font-light leading-snug text-ivory sm:text-2xl">
+            <h3 className="mt-3 max-w-xl font-serif text-2xl font-light leading-tight text-white sm:text-3xl">
               {item.caption || item.alt}
             </h3>
           </div>
@@ -52,16 +43,12 @@ export function ProjectCard({ item, onSelect, className = '' }: ProjectCardProps
       </button>
 
       {item.storySlug && (
-        <div className="flex items-center justify-between border-t border-hairline/70 bg-void/60 px-5 py-3">
-          <span className="text-[11px] uppercase tracking-editorial text-muted">
-            {item.locationLabel || 'Featured Story'}
+        <div className="flex items-center justify-between gap-3 border-t border-white/[0.07] px-5 py-3.5 sm:px-7">
+          <span className="truncate text-[10px] font-semibold uppercase tracking-[0.17em] text-white/35">
+            {item.locationLabel || 'Featured story'}
           </span>
-          <Link
-            to={`/stories/${item.storySlug}`}
-            className="inline-flex items-center gap-1 text-[11px] uppercase tracking-editorial text-ivory transition-colors hover:text-copper"
-          >
-            <span>Open Story</span>
-            <ArrowUpRight className="h-3 w-3" />
+          <Link to={`/stories/${item.storySlug}`} className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white/70 transition-colors hover:text-[#edc08d]">
+            Open story <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       )}

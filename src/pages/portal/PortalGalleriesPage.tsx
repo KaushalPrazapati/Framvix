@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Lock } from 'lucide-react';
+import { ArrowUpRight, Images, LockKeyhole, ShieldCheck, Sparkles } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { PortalLayout } from '@/components/portal/PortalLayout';
 import { supabase } from '@/lib/supabase';
@@ -9,97 +9,76 @@ import type { AlbumRow } from '@/types/platform';
 export function PortalGalleriesPage() {
   const [albums, setAlbums] = useState<AlbumRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
+    let active = true;
     if (!supabase) {
       setLoading(false);
+      setLoadError('Private galleries are not connected in this environment.');
       return;
     }
-
     supabase
       .from('albums')
       .select('*, projects(title, client_id, event_date)')
       .order('sort_order', { ascending: true })
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) setLoadError('Your gallery collections could not be loaded. Please refresh or contact the studio.');
         setAlbums((data as AlbumRow[]) ?? []);
         setLoading(false);
       });
+    return () => { active = false; };
   }, []);
 
   return (
     <>
-      <SEO
-        title="Private Galleries — Client Portal | FRAMVIX Studio"
-        description="Browse your private wedding galleries and albums."
-        path="/portal/galleries"
-      />
-
+      <SEO title="Private Galleries — Client Portal | FRAMVIX Studio" description="Browse your private wedding galleries and albums." path="/portal/galleries" />
       <PortalLayout>
-        <div className="border-b border-hairline pb-6">
-          <span className="text-[11px] uppercase tracking-widest2 text-copper">
-            Private Collections
-          </span>
-          <h1 className="mt-2 font-serif text-4xl font-light text-ivory">Your Galleries.</h1>
-          <p className="mt-2 text-xs text-muted">
-            Every album is strictly private to your invited client account and delivered via
-            short-lived encrypted signed URLs.
-          </p>
+        <div className="fvx-portal-page-heading">
+          <span className="fvx-portal-kicker"><span/> PRIVATE COLLECTIONS</span>
+          <h1>Your Galleries<span>.</span></h1>
+          <p>Your selected photographs and films, carefully curated by FRAMVIX Studio and available only through your invited client account.</p>
+          <div className="fvx-portal-privacy-inline"><ShieldCheck className="h-4 w-4"/><span>Private gallery access · Short-lived secure media links</span></div>
         </div>
 
+        {loadError && <div role="status" className="fvx-portal-alert mt-5">{loadError}</div>}
+
         {loading ? (
-          <p className="py-10 text-xs uppercase tracking-widest2 text-muted">Loading Galleries...</p>
+          <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">{[1,2,3].map((i)=><div key={i} className="h-64 animate-pulse rounded-2xl bg-white/[.035]"/>)}</div>
         ) : albums.length === 0 ? (
-          <div className="mt-8 border border-hairline bg-charcoal/40 p-8 text-sm text-muted">
-            No published galleries are assigned to your account yet.
+          <div className="fvx-portal-empty mt-7">
+            <span className="fvx-portal-empty-icon is-violet"><Images className="h-5 w-5"/></span>
+            <h3>Your collection is being prepared</h3>
+            <p>Your private wedding gallery will appear here once the studio has finished curating and assigning your photographs and films.</p>
+            <span className="mt-3 text-[9px] font-bold uppercase tracking-[.18em] text-white/28">Curated with care · Delivered privately</span>
           </div>
         ) : (
-          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {albums.map((album) => (
-              <Link
-                key={album.id}
-                to={`/portal/gallery/${album.id}`}
-                className="group flex flex-col justify-between border border-hairline bg-charcoal/50 p-6 transition-colors hover:border-copper"
-              >
-                <div>
-                  <div className="flex items-center justify-between text-[10px] uppercase tracking-widest2 text-copper">
-                    <span>{album.category}</span>
-                    {album.passcode_hash && (
-                      <span className="inline-flex items-center gap-1 text-ivory">
-                        <Lock className="h-3 w-3 text-copper" /> Passcode Protected
-                      </span>
-                    )}
-                  </div>
-
-                  <h2 className="mt-3 font-serif text-2xl font-light text-ivory group-hover:text-copper">
-                    {album.title}
-                  </h2>
-
-                  {album.projects?.title && (
-                    <p className="mt-1 text-xs uppercase tracking-editorial text-muted">
-                      {album.projects.title}
-                    </p>
-                  )}
-
-                  {album.description && (
-                    <p className="mt-3 text-xs leading-relaxed text-muted">{album.description}</p>
-                  )}
-                </div>
-
-                <div className="mt-6 flex items-center justify-between border-t border-hairline pt-4 text-xs">
-                  <span className="text-muted">
-                    {album.expires_at
-                      ? `Expires ${new Date(album.expires_at).toLocaleDateString()}`
-                      : `Status: ${album.delivery_status}`}
-                  </span>
-                  <span className="inline-flex items-center gap-1 uppercase tracking-editorial text-copper">
-                    <span>Open</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
+          <>
+            <div className="fvx-portal-collection-intro mt-7">
+              <span><Images className="h-4 w-4"/>{albums.length} {albums.length === 1 ? 'collection' : 'collections'}</span>
+              <span><LockKeyhole className="h-3.5 w-3.5"/> Private to your account</span>
+            </div>
+            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {albums.map((album,index) => (
+                <Link key={album.id} to={`/portal/gallery/${album.id}`} className="fvx-portal-gallery-card" style={{animationDelay:`${index*45}ms`}}>
+                  <span className="fvx-portal-gallery-card-top"><span>{album.category}</span><span>{album.delivery_status.replace(/_/g,' ')}</span></span>
+                  <span className="fvx-portal-gallery-card-icon"><Images className="h-5 w-5"/></span>
+                  <strong>{album.title}</strong>
+                  {album.projects?.title && <span className="mt-1 text-[9px] uppercase tracking-[.14em] text-white/35">{album.projects.title}</span>}
+                  <small>{album.description || 'A private collection, curated for you.'}</small>
+                  <span className="mt-4 inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-[.15em] text-[#e7b783]"><LockKeyhole className="h-3 w-3"/> {album.passcode_hash ? 'Extra passcode protected' : 'Private collection'}</span>
+                  <span className="fvx-portal-gallery-card-open">Open collection <ArrowUpRight className="h-3.5 w-3.5"/></span>
+                </Link>
+              ))}
+            </div>
+          </>
         )}
+
+        <div className="fvx-portal-note mt-8">
+          <span className="fvx-portal-note-icon"><Sparkles className="h-4 w-4"/></span>
+          <div><strong>A collection made for you.</strong><p>Your private galleries are separate from any optional public portfolio or social-media permissions.</p></div>
+        </div>
       </PortalLayout>
     </>
   );

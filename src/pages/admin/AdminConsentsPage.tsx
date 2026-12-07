@@ -62,13 +62,16 @@ export function AdminConsentsPage() {
                     <th className="px-4 py-3">Website</th>
                     <th className="px-4 py-3">Instagram</th>
                     <th className="px-4 py-3">Promo</th>
+                    <th className="px-4 py-3">Minors Present</th>
                     <th className="px-4 py-3">Guardian Confirmed</th>
+                    <th className="px-4 py-3">Evidence Method</th>
+                    <th className="px-4 py-3">Consent Recorded</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-hairline bg-void">
                   {pubPermissions.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-4 py-6 text-center text-muted">
+                      <td colSpan={9} className="px-4 py-6 text-center text-muted">
                         No client publication records yet.
                       </td>
                     </tr>
@@ -90,13 +93,12 @@ export function AdminConsentsPage() {
                         <td className="px-4 py-3 text-ivory">
                           {p.promotional_use ? 'Granted' : 'No'}
                         </td>
+                        <td className="px-4 py-3 text-muted">{p.minors_present ? 'Yes' : 'No'}</td>
                         <td className="px-4 py-3 text-muted">
-                          {p.identifiable_guests_present
-                            ? p.minor_or_guardian_consent_confirmed
-                              ? 'Confirmed'
-                              : 'Pending'
-                            : 'N/A'}
+                          {p.minors_present ? (p.minor_or_guardian_consent_confirmed ? 'Confirmed' : 'Pending') : 'N/A'}
                         </td>
+                        <td className="px-4 py-3 text-muted">{p.consent_method || '—'}</td>
+                        <td className="px-4 py-3 text-muted">{p.consent_confirmed_at ? new Date(p.consent_confirmed_at).toLocaleString() : 'Not recorded'}</td>
                       </tr>
                     ))
                   )}

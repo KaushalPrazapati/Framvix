@@ -12,6 +12,17 @@ interface UploadProgressItem {
   message?: string;
 }
 
+const PREVIEW_MAX_BYTES = 25 * 1024 * 1024;
+const ORIGINAL_MAX_BYTES = 500 * 1024 * 1024;
+const ALLOWED_MEDIA_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/avif',
+  'video/mp4',
+  'video/quicktime',
+]);
+
 export function AdminMediaPage() {
   const { user } = useAuth();
   const [albums, setAlbums] = useState<AlbumRow[]>([]);
@@ -19,6 +30,7 @@ export function AdminMediaPage() {
   const [assets, setAssets] = useState<MediaAssetRow[]>([]);
   const [uploads, setUploads] = useState<UploadProgressItem[]>([]);
   const [storeAsOriginal, setStoreAsOriginal] = useState(true);
+  const [feedback, setFeedback] = useState('');
 
   useEffect(() => {
     if (!supabase) return;
@@ -53,30 +65,67 @@ export function AdminMediaPage() {
     if (!album) return;
 
     const list = Array.from(files);
-    setUploads(list.map((f) => ({ fileName: f.name, status: 'UPLOADING' })));
+    setFeedback('');
+    setUploads(list.map((file) => ({ fileName: file.name, status: 'UPLOADING' })));
 
-    for (let i = 0; i < list.length; i++) {
-      const file = list[i];
-      const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-      const storagePath = `${album.project_id}/${album.id}/${safeName}`;
+    const updateItem = (index: number, patch: Partial<UploadProgressItem>) => {
+      setUploads((current) =>
+        current.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item)
+      );
+    };
+
+    for (let index = 0; index < list.length; index += 1) {
+      const file = list[index];
+      if (!file) continue;
+
+      if (!ALLOWED_MEDIA_TYPES.has(file.type)) {
+        updateItem(index, {
+          status: 'ERROR',
+          message: 'Unsupported format. Use JPG, PNG, WebP, AVIF, MP4 or MOV.',
+        });
+        continue;
+      }
+
+      if (file.size > PREVIEW_MAX_BYTES) {
+        updateItem(index, {
+          status: 'ERROR',
+          message: 'Preview bucket limit is 25 MB per file. Export a smaller web-ready copy first.',
+        });
+        continue;
+      }
+
+      if (storeAsOriginal && file.size > ORIGINAL_MAX_BYTES) {
+        updateItem(index, {
+          status: 'ERROR',
+          message: 'Original archive limit is 500 MB per file.',
+        });
+        continue;
+      }
+
+      const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const storagePath = `${album.project_id}/${album.id}/${crypto.randomUUID()}-${safeFileName}`;
       const isVideo = file.type.startsWith('video/');
+      let previewUploaded = false;
+      let originalUploaded = false;
 
       try {
-        const { error: prevErr } = await supabase.storage
+        const { error: previewError } = await supabase.storage
           .from('framvix-previews')
-          .upload(storagePath, file, { upsert: true });
-
-        if (prevErr) throw prevErr;
+          .upload(storagePath, file, { upsert: false, contentType: file.type });
+        if (previewError) throw new Error(`Preview upload failed: ${previewError.message}`);
+        previewUploaded = true;
 
         let originalPath: string | null = null;
         if (storeAsOriginal) {
-          const { error: origErr } = await supabase.storage
+          const { error: originalError } = await supabase.storage
             .from('framvix-originals')
-            .upload(storagePath, file, { upsert: true });
-          if (!origErr) originalPath = storagePath;
+            .upload(storagePath, file, { upsert: false, contentType: file.type });
+          if (originalError) throw new Error(`Original archive failed: ${originalError.message}`);
+          originalUploaded = true;
+          originalPath = storagePath;
         }
 
-        const { error: dbErr } = await supabase.from('media_assets').insert({
+        const { error: databaseError } = await supabase.from('media_assets').insert({
           album_id: album.id,
           project_id: album.project_id,
           media_type: isVideo ? 'VIDEO' : 'PHOTO',
@@ -85,27 +134,28 @@ export function AdminMediaPage() {
           original_path: originalPath,
           mime_type: file.type,
           file_size_bytes: file.size,
-          sort_order: assets.length + i + 1,
+          sort_order: assets.length + index + 1,
           uploaded_by: user?.id ?? null,
         });
 
-        if (dbErr) throw dbErr;
+        if (databaseError) throw new Error(`Media record could not be saved: ${databaseError.message}`);
 
-        setUploads((prev) =>
-          prev.map((u, idx) => (idx === i ? { ...u, status: 'DONE' } : u))
-        );
-      } catch (err) {
-        setUploads((prev) =>
-          prev.map((u, idx) =>
-            idx === i
-              ? {
-                  ...u,
-                  status: 'ERROR',
-                  message: err instanceof Error ? err.message : 'Upload failed',
-                }
-              : u
-          )
-        );
+        updateItem(index, {
+          status: 'DONE',
+          message: storeAsOriginal ? 'Private preview and original archived.' : 'Private preview saved; original not archived.',
+        });
+      } catch (error) {
+        // Best-effort rollback prevents failed database inserts from leaving orphaned private files.
+        if (originalUploaded) {
+          await supabase.storage.from('framvix-originals').remove([storagePath]);
+        }
+        if (previewUploaded) {
+          await supabase.storage.from('framvix-previews').remove([storagePath]);
+        }
+        updateItem(index, {
+          status: 'ERROR',
+          message: error instanceof Error ? error.message : 'Upload failed. Please retry.',
+        });
       }
     }
 
@@ -113,21 +163,46 @@ export function AdminMediaPage() {
   };
 
   const handleDelete = async (asset: MediaAssetRow) => {
-    if (!supabase) return;
-    await supabase.storage.from('framvix-previews').remove([asset.preview_path]);
-    if (asset.original_path) {
-      await supabase.storage.from('framvix-originals').remove([asset.original_path]);
+    if (!supabase || !window.confirm(`Delete "${asset.title || 'this media asset'}" from the private gallery? This cannot be undone.`)) return;
+    setFeedback('');
+
+    // Remove the database reference first. Any failed storage cleanup leaves only
+    // an unreferenced object in a private bucket, never a broken gallery item.
+    const { error: databaseError } = await supabase.from('media_assets').delete().eq('id', asset.id);
+    if (databaseError) {
+      setFeedback(`Media record was not deleted: ${databaseError.message}`);
+      return;
     }
-    await supabase.from('media_assets').delete().eq('id', asset.id);
+
+    const cleanup = await Promise.all([
+      supabase.storage.from('framvix-previews').remove([asset.preview_path]),
+      asset.original_path
+        ? supabase.storage.from('framvix-originals').remove([asset.original_path])
+        : Promise.resolve({ error: null }),
+    ]);
+    const cleanupErrors = cleanup
+      .map((result) => result.error?.message)
+      .filter((message): message is string => Boolean(message));
+
+    setFeedback(
+      cleanupErrors.length > 0
+        ? `Gallery item removed. Private storage cleanup needs attention: ${cleanupErrors.join('; ')}`
+        : 'Media asset and private files deleted.'
+    );
     await loadAssets();
   };
 
   const toggleAssetDownload = async (asset: MediaAssetRow) => {
     if (!supabase) return;
-    await supabase
+    const { error } = await supabase
       .from('media_assets')
       .update({ allow_download: !asset.allow_download })
       .eq('id', asset.id);
+    if (error) {
+      setFeedback(`Download permission was not changed: ${error.message}`);
+      return;
+    }
+    setFeedback(`Downloads turned ${!asset.allow_download ? 'on' : 'off'} for ${asset.title || 'this media'}.`);
     await loadAssets();
   };
 
@@ -178,34 +253,43 @@ export function AdminMediaPage() {
                 Select Photos or Videos
               </span>
               <span className="mt-1 text-[11px] text-muted">
-                Uploaded strictly to private encrypted buckets
+                JPG, PNG, WebP, AVIF, MP4 or MOV · Preview max 25 MB · Original max 500 MB
               </span>
               <input
                 type="file"
                 multiple
                 accept="image/*,video/*"
-                disabled={!selectedAlbumId}
-                onChange={(e) => void handleFilesSelected(e.target.files)}
+                disabled={!selectedAlbumId || uploads.some((upload) => upload.status === 'UPLOADING')}
+                onChange={(e) => {
+                  const selected = e.currentTarget.files;
+                  void handleFilesSelected(selected);
+                  e.currentTarget.value = '';
+                }}
                 className="sr-only"
               />
             </label>
 
+            {feedback && <p role="status" className="border border-copper/30 bg-void p-3 text-xs text-ivory">{feedback}</p>}
+
             {uploads.length > 0 && (
-              <ul className="space-y-2 border-t border-hairline pt-4 text-xs">
-                {uploads.map((u, idx) => (
-                  <li key={`${u.fileName}-${idx}`} className="flex justify-between gap-2">
-                    <span className="truncate text-ivory">{u.fileName}</span>
-                    <span
-                      className={
-                        u.status === 'DONE'
-                          ? 'text-copper'
-                          : u.status === 'ERROR'
-                            ? 'text-red-400'
-                            : 'text-muted'
-                      }
-                    >
-                      {u.status}
-                    </span>
+              <ul className="space-y-3 border-t border-hairline pt-4 text-xs">
+                {uploads.map((upload, index) => (
+                  <li key={`${upload.fileName}-${index}`} className="space-y-1">
+                    <div className="flex justify-between gap-2">
+                      <span className="truncate text-ivory">{upload.fileName}</span>
+                      <span className={
+                        upload.status === 'DONE' ? 'shrink-0 text-copper'
+                          : upload.status === 'ERROR' ? 'shrink-0 text-red-400'
+                            : 'shrink-0 text-muted'
+                      }>
+                        {upload.status}
+                      </span>
+                    </div>
+                    {upload.message && (
+                      <p className={upload.status === 'ERROR' ? 'text-[11px] leading-relaxed text-red-300' : 'text-[11px] leading-relaxed text-muted'}>
+                        {upload.message}
+                      </p>
+                    )}
                   </li>
                 ))}
               </ul>

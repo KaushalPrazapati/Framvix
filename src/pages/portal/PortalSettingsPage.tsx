@@ -74,10 +74,26 @@ export function PortalSettingsPage() {
   const handleSaveProfile = async (e: FormEvent) => {
     e.preventDefault();
     if (!supabase || !user) return;
-    await supabase.from('profiles').update({ full_name: fullName, phone }).eq('id', user.id);
-    if (clientRecord) {
-      await supabase.from('clients').update({ full_name: fullName, phone }).eq('id', clientRecord.id);
+    const { error: profileError } = await supabase
+      .from('profiles')
+      .update({ full_name: fullName, phone })
+      .eq('id', user.id);
+    if (profileError) {
+      setStatusMsg(`Profile could not be saved: ${profileError.message}`);
+      return;
     }
+
+    if (clientRecord) {
+      const { error: clientError } = await supabase
+        .from('clients')
+        .update({ full_name: fullName, phone })
+        .eq('id', clientRecord.id);
+      if (clientError) {
+        setStatusMsg(`Client details could not be saved: ${clientError.message}`);
+        return;
+      }
+    }
+
     await refreshProfile();
     setStatusMsg('Profile details saved.');
   };
@@ -95,7 +111,7 @@ export function PortalSettingsPage() {
 
   const handleSaveNotifications = async () => {
     if (!supabase || !user) return;
-    await supabase.from('notification_preferences').upsert(
+    const { error } = await supabase.from('notification_preferences').upsert(
       {
         user_id: user.id,
         email_booking_updates: emailBooking,
@@ -105,7 +121,7 @@ export function PortalSettingsPage() {
       },
       { onConflict: 'user_id' }
     );
-    setStatusMsg('Communication preferences updated.');
+    setStatusMsg(error ? `Communication preferences could not be saved: ${error.message}` : 'Communication preferences updated.');
   };
 
   const handleSavePublicationConsent = async () => {
@@ -132,13 +148,16 @@ export function PortalSettingsPage() {
       updated_by: user.id,
     };
 
-    if (existing?.id) {
-      await supabase.from('media_publication_permissions').update(payload).eq('id', existing.id);
-    } else {
-      await supabase.from('media_publication_permissions').insert(payload);
+    const permissionResult = existing?.id
+      ? await supabase.from('media_publication_permissions').update(payload).eq('id', existing.id)
+      : await supabase.from('media_publication_permissions').insert(payload);
+
+    if (permissionResult.error) {
+      setStatusMsg(`Publication preferences could not be saved: ${permissionResult.error.message}`);
+      return;
     }
 
-    await supabase.from('privacy_consents').insert({
+    const { error: consentError } = await supabase.from('privacy_consents').insert({
       user_id: user.id,
       client_id: clientRecord.id,
       subject_email: user.email,
@@ -154,13 +173,19 @@ export function PortalSettingsPage() {
       },
     });
 
+    if (consentError) {
+      setStatusMsg(`Preferences saved, but the consent ledger could not be updated: ${consentError.message}`);
+      return;
+    }
+
     setPubSaved(true);
+    setStatusMsg('Publication preferences and consent ledger updated.');
   };
 
   const handleRequestDeletion = async () => {
     if (!supabase || !user) return;
     const refNo = generateReferenceNumber('PR');
-    await supabase.from('privacy_requests').insert({
+    const { error } = await supabase.from('privacy_requests').insert({
       reference_number: refNo,
       user_id: user.id,
       client_id: clientRecord?.id ?? null,
@@ -171,7 +196,12 @@ export function PortalSettingsPage() {
       details: 'Account and personal data deletion request submitted from Client Portal Settings.',
       status: 'SUBMITTED',
     });
+    if (error) {
+      setStatusMsg(`Deletion request could not be submitted: ${error.message}`);
+      return;
+    }
     setDeletionRef(refNo);
+    setStatusMsg('Deletion request submitted. Keep the reference number below.');
   };
 
   return (

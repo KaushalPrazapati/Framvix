@@ -2,12 +2,14 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, Instagram, MapPin } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { SectionHeading } from '@/components/SectionHeading';
-import { EditorialImage } from '@/components/EditorialImage';
 import { BookingCTA } from '@/components/BookingCTA';
 import { Reveal } from '@/components/Reveal';
 import { siteConfig } from '@/data/siteConfig';
+import { portfolioFrames } from '@/data/portfolio';
 
 export function AboutPage() {
+  const aboutFrame = portfolioFrames.find((frame) => !frame.isPlaceholder && !frame.src.includes('/media/placeholders/'));
+
   return (
     <>
       <SEO
@@ -35,7 +37,7 @@ export function AboutPage() {
                   observe with sensitivity, guide gently when needed, and craft photographs and
                   films that stay emotionally true decades from the day they were made.
                 </p>
-                <div className="mt-7 flex flex-wrap items-center gap-6 border-t border-hairline pt-6 text-xs uppercase tracking-editorial text-muted">
+                <div className="mt-7 flex flex-wrap items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.025] px-4 py-4 text-xs uppercase tracking-editorial text-muted">
                   <span className="inline-flex items-center gap-2">
                     <MapPin className="h-4 w-4 text-copper" />
                     {siteConfig.locationFull}
@@ -46,13 +48,20 @@ export function AboutPage() {
 
             <div className="lg:col-span-6">
               <Reveal delay={0.15}>
-                <EditorialImage
-                  src="/media/placeholders/studio-bts.jpg"
-                  alt="Wedding cinematographer with cinema rig inside a heritage stone colonnade"
-                  aspect="portrait"
-                  priority
-                  className="border border-hairline"
-                />
+                <div className="fvx-about-image-panel relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[radial-gradient(circle_at_50%_35%,rgba(214,163,109,0.16),transparent_55%),linear-gradient(145deg,#19181c,#09090c)]">
+                  <img
+                    src={aboutFrame?.src ?? siteConfig.assets.markDark}
+                    alt={aboutFrame?.alt ?? "FRAMVIX Studio brand mark"}
+                    className={`absolute inset-0 h-full w-full object-cover ${aboutFrame ? '' : 'object-contain p-10'}`}
+                    loading="eager"
+                  />
+                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#08090b]/90 via-[#08090b]/10 to-[#08090b]/10" />
+                  <div aria-hidden="true" className="absolute inset-5 rounded-[1.5rem] border border-white/[0.1]" />
+                  <div className="absolute bottom-8 left-8 right-8 z-10">
+                    <span className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#edc08d]">The FRAMVIX perspective</span>
+                    <p className="mt-2 max-w-sm font-serif text-3xl font-light leading-tight text-white sm:text-4xl">The feeling is in the details.</p>
+                  </div>
+                </div>
               </Reveal>
             </div>
           </div>
@@ -63,8 +72,8 @@ export function AboutPage() {
       <section className="border-t border-hairline bg-charcoal/40 py-20 sm:py-28">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-3 lg:gap-12">
-            <Reveal>
-              <span className="text-[11px] uppercase tracking-widest2 text-copper">
+            <Reveal className="fvx-surface h-full p-6 sm:p-8">
+              <span className="fvx-kicker">
                 Creative Philosophy
               </span>
               <h2 className="mt-3 font-serif text-3xl font-light text-ivory">
@@ -77,8 +86,8 @@ export function AboutPage() {
               </p>
             </Reveal>
 
-            <Reveal delay={0.08}>
-              <span className="text-[11px] uppercase tracking-widest2 text-copper">
+            <Reveal delay={0.08} className="fvx-surface h-full p-6 sm:p-8">
+              <span className="fvx-kicker">
                 Photography Approach
               </span>
               <h2 className="mt-3 font-serif text-3xl font-light text-ivory">
@@ -91,8 +100,8 @@ export function AboutPage() {
               </p>
             </Reveal>
 
-            <Reveal delay={0.16}>
-              <span className="text-[11px] uppercase tracking-widest2 text-copper">
+            <Reveal delay={0.16} className="fvx-surface h-full p-6 sm:p-8">
+              <span className="fvx-kicker">
                 Cinematography Approach
               </span>
               <h2 className="mt-3 font-serif text-3xl font-light text-ivory">
@@ -114,11 +123,11 @@ export function AboutPage() {
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <Reveal>
-                <div className="border border-hairline bg-charcoal p-6 sm:p-10">
+                <div className="fvx-surface p-6 sm:p-10">
                   <img
                     src={siteConfig.assets.markDark}
                     alt="FRAMVIX Studio monogram emblem"
-                    className="mx-auto aspect-square w-full max-w-[300px] object-cover"
+                    className="mx-auto aspect-square w-full max-w-[300px] rounded-[1.5rem] object-contain"
                   />
                 </div>
               </Reveal>

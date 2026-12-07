@@ -5,6 +5,13 @@ import { legalConfig } from '@/data/legalConfig';
 import { siteConfig } from '@/data/siteConfig';
 
 export function PrivacyPolicyPage() {
+  const legalDetailsConfigured = Boolean(
+    legalConfig.businessEntity.registeredLegalName.trim() &&
+    legalConfig.businessEntity.registeredAddress.trim() &&
+    legalConfig.grievanceContact.contactPerson.trim() &&
+    legalConfig.grievanceContact.contactEmail.trim()
+  );
+
   return (
     <>
       <SEO
@@ -45,6 +52,15 @@ export function PrivacyPolicyPage() {
             </ul>
           </div>
 
+          {!legalDetailsConfigured && (
+            <div role="status" className="mt-8 rounded-2xl border border-amber-400/25 bg-amber-400/[0.06] p-5 text-sm leading-relaxed text-amber-100/85">
+              <p className="font-semibold">Pre-launch legal details still need to be completed.</p>
+              <p className="mt-2 text-xs leading-6 text-amber-100/65">
+                FRAMVIX Studio has not yet supplied its registered legal name, business address and designated privacy/grievance contact. This page is a technical policy draft, not a final legal notice. Complete these details and obtain an appropriate legal review before publishing the website.
+              </p>
+            </div>
+          )}
+
           <article className="mt-12 space-y-10 text-sm leading-relaxed text-muted sm:text-base">
             <section>
               <h2 className="font-serif text-2xl font-light text-ivory">1. Who We Are</h2>
@@ -53,26 +69,15 @@ export function PrivacyPolicyPage() {
                 studio operating from {legalConfig.businessEntity.operatingBase} and serving
                 celebrations across India.
               </p>
-              <dl className="mt-4 space-y-1.5 border border-hairline bg-charcoal/40 p-5 text-xs sm:text-sm">
-                <div>
-                  <dt className="inline text-muted">Legal Entity Name: </dt>
-                  <dd className="inline text-ivory">
-                    {legalConfig.businessEntity.registeredLegalName}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="inline text-muted">Registered Address: </dt>
-                  <dd className="inline text-ivory">
-                    {legalConfig.businessEntity.registeredAddress}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="inline text-muted">Registration Reference: </dt>
-                  <dd className="inline text-ivory">
-                    {legalConfig.businessEntity.registrationNote}
-                  </dd>
-                </div>
-              </dl>
+              {(legalConfig.businessEntity.registeredLegalName || legalConfig.businessEntity.registeredAddress || legalConfig.businessEntity.registrationNote) ? (
+                <dl className="mt-4 space-y-1.5 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 text-xs sm:text-sm">
+                  {legalConfig.businessEntity.registeredLegalName && <div><dt className="inline text-white/45">Legal Entity Name: </dt><dd className="inline text-white/85">{legalConfig.businessEntity.registeredLegalName}</dd></div>}
+                  {legalConfig.businessEntity.registeredAddress && <div><dt className="inline text-white/45">Registered Address: </dt><dd className="inline text-white/85">{legalConfig.businessEntity.registeredAddress}</dd></div>}
+                  {legalConfig.businessEntity.registrationNote && <div><dt className="inline text-white/45">Registration Reference: </dt><dd className="inline text-white/85">{legalConfig.businessEntity.registrationNote}</dd></div>}
+                </dl>
+              ) : (
+                <p className="mt-4 text-xs text-amber-100/65">Registered entity and address have not been supplied by the studio yet.</p>
+              )}
             </section>
 
             <section>
@@ -207,23 +212,12 @@ export function PrivacyPolicyPage() {
               <h2 className="font-serif text-2xl font-light text-ivory">
                 7. Privacy &amp; Grievance Contact
               </h2>
-              <div className="mt-3 border border-hairline bg-charcoal/40 p-5 text-xs sm:text-sm">
-                <p>
-                  <strong className="text-ivory">Role:</strong>{' '}
-                  {legalConfig.grievanceContact.contactTitle}
-                </p>
-                <p className="mt-1">
-                  <strong className="text-ivory">Designated Contact:</strong>{' '}
-                  {legalConfig.grievanceContact.contactPerson}
-                </p>
-                <p className="mt-1">
-                  <strong className="text-ivory">Email:</strong>{' '}
-                  {legalConfig.grievanceContact.contactEmail}
-                </p>
-                <p className="mt-1">
-                  <strong className="text-ivory">Phone:</strong>{' '}
-                  {legalConfig.grievanceContact.contactPhone}
-                </p>
+              <div className="mt-3 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 text-xs sm:text-sm">
+                <p><strong className="text-white/85">Role:</strong> {legalConfig.grievanceContact.contactTitle}</p>
+                {legalConfig.grievanceContact.contactPerson && <p className="mt-1"><strong className="text-white/85">Designated Contact:</strong> {legalConfig.grievanceContact.contactPerson}</p>}
+                {legalConfig.grievanceContact.contactEmail && <p className="mt-1"><strong className="text-white/85">Email:</strong> {legalConfig.grievanceContact.contactEmail}</p>}
+                {legalConfig.grievanceContact.contactPhone && <p className="mt-1"><strong className="text-white/85">Phone:</strong> {legalConfig.grievanceContact.contactPhone}</p>}
+                {!legalConfig.grievanceContact.contactPerson && !legalConfig.grievanceContact.contactEmail && <p className="mt-2 text-amber-100/65">The studio has not yet designated and published its privacy/grievance contact.</p>}
               </div>
             </section>
           </article>

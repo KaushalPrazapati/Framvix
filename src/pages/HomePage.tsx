@@ -11,11 +11,12 @@ import { BookingCTA } from '@/components/BookingCTA';
 import { Reveal } from '@/components/Reveal';
 import { Lightbox } from '@/components/Lightbox';
 import { VideoModal } from '@/components/VideoModal';
-import { categoryShowcase, portfolioFrames } from '@/data/portfolio';
+import { portfolioFrames } from '@/data/portfolio';
 import { weddingStories } from '@/data/stories';
 import { filmsCatalog } from '@/data/films';
 import { testimonials } from '@/data/testimonials';
 import type { FilmItem, MediaAsset } from '@/types/content';
+import { siteConfig } from '@/data/siteConfig';
 
 const whyFramvixPillars = [
   {
@@ -60,9 +61,16 @@ export function HomePage() {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [activeFilm, setActiveFilm] = useState<FilmItem | null>(null);
 
-  const featuredFrames = portfolioFrames.filter((f) => f.featured).slice(0, 6);
-  const featuredStories = weddingStories.slice(0, 3);
-  const featuredFilms = filmsCatalog.filter((f) => f.sourceType !== 'pending').slice(0, 3);
+  const featuredFrames = portfolioFrames.filter((frame) => frame.featured && !frame.isPlaceholder && !frame.src.includes('/media/placeholders/')).slice(0, 6);
+  const featuredStories = weddingStories.filter((story) => !story.isSampleShowcase && !story.coverImage.includes('/media/placeholders/')).slice(0, 3);
+  const featuredFilms = filmsCatalog.filter((film) => film.sourceType !== 'pending' && !film.isSampleShowcase && !film.poster.includes('/media/placeholders/')).slice(0, 3);
+  const homeCategories = [
+    { label: 'Weddings', detail: 'The rituals, the people, the moments in between.', category: 'Weddings' },
+    { label: 'Pre-weddings', detail: 'A little time together before the forever.', category: 'Pre-Weddings' },
+    { label: 'Engagements', detail: 'The beginning of a new chapter.', category: 'Engagements' },
+    { label: 'Mehndi & celebrations', detail: 'Colour, rhythm, details and unfiltered joy.', category: 'Mehndi' },
+    { label: 'Events', detail: 'The gatherings that become family stories.', category: 'Events' },
+  ];
 
   const handleOpenProjectLightbox = (item: MediaAsset) => {
     const idx = featuredFrames.findIndex((f) => f.id === item.id);
@@ -118,25 +126,14 @@ export function HomePage() {
 
           <div className="lg:col-span-6">
             <Reveal delay={0.12}>
-              <div className="grid grid-cols-12 gap-4 sm:gap-6">
-                <div className="col-span-7 pt-10">
-                  <EditorialImage
-                    src="/media/placeholders/bridal-portrait.jpg"
-                    alt="Fine-art bridal portrait in soft directional window light"
-                    aspect="portrait"
-                    className="border border-hairline"
-                  />
-                </div>
-                <div className="col-span-5">
-                  <EditorialImage
-                    src="/media/placeholders/couple-embrace.jpg"
-                    alt="Couple embrace in warm twilight rim light"
-                    aspect="portrait"
-                    className="border border-hairline"
-                  />
-                  <p className="mt-3 text-[11px] uppercase tracking-editorial text-muted">
-                    Every Frame Holds a Story
-                  </p>
+              <div className="relative mx-auto flex min-h-[430px] max-w-xl items-center justify-center overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[radial-gradient(circle_at_50%_35%,rgba(214,163,109,0.16),transparent_54%),linear-gradient(145deg,#18171a,#0b0b0e_72%)] p-8 sm:min-h-[500px]">
+                <div aria-hidden="true" className="absolute inset-7 rounded-[1.5rem] border border-white/[0.07]" />
+                <div aria-hidden="true" className="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#d6a36d]/15 sm:h-96 sm:w-96" />
+                <div className="relative z-10 flex flex-col items-center text-center">
+                  <img src={siteConfig.assets.markDark} alt="FRAMVIX Studio brand mark" className="h-40 w-40 rounded-2xl object-contain shadow-[0_25px_80px_rgba(0,0,0,0.35)] sm:h-48 sm:w-48" />
+                  <span className="mt-8 text-[10px] font-bold uppercase tracking-[0.34em] text-[#d6a36d]">The art of remembrance</span>
+                  <p className="mt-3 max-w-xs font-serif text-3xl font-light leading-tight text-white sm:text-4xl">A frame for every feeling.</p>
+                  <span className="mt-5 text-[10px] uppercase tracking-[0.22em] text-white/35">{siteConfig.locationShort} · Available across India</span>
                 </div>
               </div>
             </Reveal>
@@ -145,6 +142,7 @@ export function HomePage() {
       </section>
 
       {/* Section 4 — Featured Work */}
+      {featuredFrames.length > 0 && (
       <section className="border-t border-hairline bg-charcoal/50 py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
@@ -183,43 +181,30 @@ export function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Section 5 — Photography Categories */}
-      <section className="border-t border-hairline bg-void py-24 sm:py-32">
+      <section className="border-t border-white/[0.07] bg-[#0d0d11] py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <SectionHeading
-            eyebrow="Disciplines"
-            title="Curated Around Every Chapter."
-            subtitle="Explore photography crafted for every gathering—from quiet henna afternoons to midnight vows."
+            eyebrow="What we capture"
+            title="Every celebration has its own rhythm."
+            subtitle="Explore the kind of stories we love to frame. The portfolio will feature only photographs and films from real FRAMVIX assignments."
           />
-
-          <div className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
-            {categoryShowcase.map((cat, idx) => (
-              <Reveal key={cat.category} delay={idx * 0.06}>
+          <div className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {homeCategories.map((category, index) => (
+              <Reveal key={category.category} delay={index * 0.05}>
                 <Link
-                  to={`/work?category=${encodeURIComponent(cat.category)}`}
-                  className="group relative block overflow-hidden border border-hairline bg-charcoal"
+                  to={`/work?category=${encodeURIComponent(category.category)}`}
+                  className="group flex h-full min-h-[190px] flex-col justify-between rounded-2xl border border-white/[0.08] bg-gradient-to-br from-white/[0.055] to-white/[0.015] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#d6a36d]/35 hover:from-[#d6a36d]/[0.09]"
                 >
-                  <EditorialImage
-                    src={cat.image}
-                    alt={cat.alt}
-                    aspect="portrait"
-                    imgClassName="group-hover:scale-105"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-void via-void/35 to-transparent opacity-90 transition-opacity duration-500 group-hover:opacity-95"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 p-5">
-                    <span className="text-[10px] uppercase tracking-widest2 text-copper">
-                      0{idx + 1}
-                    </span>
-                    <h3 className="mt-1 font-serif text-2xl font-light text-ivory transition-colors group-hover:text-copper">
-                      {cat.title}
-                    </h3>
-                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted">
-                      {cat.subtitle}
-                    </p>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold tracking-[0.22em] text-[#d6a36d]">0{index + 1}</span>
+                    <ArrowUpRight className="h-4 w-4 text-white/35 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#edc08d]" />
+                  </div>
+                  <div>
+                    <h3 className="font-serif text-2xl font-light text-white">{category.label}</h3>
+                    <p className="mt-2 text-xs leading-relaxed text-white/45">{category.detail}</p>
                   </div>
                 </Link>
               </Reveal>
@@ -229,6 +214,7 @@ export function HomePage() {
       </section>
 
       {/* Section 6 — Wedding Stories */}
+      {featuredStories.length > 0 && (
       <section className="border-t border-hairline bg-charcoal/40 py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
@@ -257,8 +243,10 @@ export function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Section 7 — Cinematic Films */}
+      {featuredFilms.length > 0 && (
       <section className="border-t border-hairline bg-void py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
@@ -321,6 +309,7 @@ export function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Section 8 — Why FRAMVIX */}
       <section className="border-t border-hairline bg-charcoal/40 py-24 sm:py-32">

@@ -10,7 +10,8 @@ import {
   Send,
 } from 'lucide-react';
 import { SEO } from '@/components/SEO';
-import { SectionHeading } from '@/components/SectionHeading';
+import { PublicPageHero } from '@/components/PublicPageHero';
+import { portfolioFrames } from '@/data/portfolio';
 import { Reveal } from '@/components/Reveal';
 import {
   buildWhatsAppLink,
@@ -53,6 +54,8 @@ const initialForm: InquiryFormState = {
 };
 
 export function ContactPage() {
+  const contactFrame = portfolioFrames.find((frame) => !frame.isPlaceholder && !frame.src.includes('/media/placeholders/'));
+
   const [form, setForm] = useState<InquiryFormState>(initialForm);
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<
@@ -175,26 +178,31 @@ export function ContactPage() {
         path="/contact"
       />
 
-      <section className="bg-void pb-24 pt-32 sm:pb-32 sm:pt-40">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <SectionHeading
+      <section id="page-content" className="bg-void pb-24 sm:pb-32">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+          <PublicPageHero
             eyebrow="Booking Inquiry"
-            title="Let's Make Something Unforgettable."
-            subtitle="Tell us about your celebration, timeline, and location. We respond personally to every inquiry."
+            title="Tell us what"
+            accent="you are celebrating."
+            description="Share the date, place and feeling you have in mind. We will personally review your inquiry and help shape the right photography and film coverage."
+            imageSrc={contactFrame?.src}
+            imageAlt={contactFrame?.alt ?? "FRAMVIX Studio wedding photography"}
+            imageLabel="Let's begin with a conversation"
+            meta="Patna · Available across India"
           />
 
-          <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+          <div id="collection-content" className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
             {/* Left Info Panel */}
             <div className="space-y-8 lg:col-span-5">
               <Reveal>
-                <div className="border border-hairline bg-charcoal/50 p-7 sm:p-9">
+                <div className="fvx-surface p-6 sm:p-9">
                   <h2 className="font-serif text-2xl font-light text-ivory">Studio Details</h2>
                   <p className="mt-3 text-sm leading-relaxed text-muted">
                     Based in Patna, Bihar and available for destination weddings and celebrations
                     across India.
                   </p>
 
-                  <dl className="mt-7 space-y-5 border-t border-hairline pt-6 text-sm">
+                  <dl className="mt-7 space-y-5 border-t border-white/[0.08] pt-6 text-sm">
                     <div className="flex items-start gap-3.5">
                       <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-copper" />
                       <div>
@@ -288,7 +296,7 @@ export function ContactPage() {
                 <form
                   onSubmit={handleSubmit}
                   noValidate
-                  className="border border-hairline bg-charcoal/40 p-6 sm:p-10"
+                  className="fvx-surface p-5 sm:p-8 lg:p-10"
                 >
                   <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     {/* Name */}
@@ -309,7 +317,7 @@ export function ContactPage() {
                         aria-invalid={Boolean(errors.name)}
                         aria-describedby={errors.name ? 'error-name' : undefined}
                         placeholder="Your full name"
-                        className="mt-2.5 w-full border border-hairline bg-void px-4 py-3.5 text-sm text-ivory placeholder:text-muted/60 focus:border-copper focus:outline-none"
+                        className="fvx-field mt-2.5 w-full px-4 py-3.5 text-sm"
                       />
                       {errors.name && (
                         <p id="error-name" className="mt-1.5 text-xs text-copper">
@@ -336,7 +344,7 @@ export function ContactPage() {
                         aria-invalid={Boolean(errors.phone)}
                         aria-describedby={errors.phone ? 'error-phone' : undefined}
                         placeholder="+91 98XXX XXXXX"
-                        className="mt-2.5 w-full border border-hairline bg-void px-4 py-3.5 text-sm text-ivory placeholder:text-muted/60 focus:border-copper focus:outline-none"
+                        className="fvx-field mt-2.5 w-full px-4 py-3.5 text-sm"
                       />
                       {errors.phone && (
                         <p id="error-phone" className="mt-1.5 text-xs text-copper">
@@ -386,7 +394,7 @@ export function ContactPage() {
                         required
                         value={form.eventType}
                         onChange={(e) => setForm({ ...form, eventType: e.target.value })}
-                        className="mt-2.5 w-full border border-hairline bg-void px-4 py-3.5 text-sm text-ivory focus:border-copper focus:outline-none"
+                        className="fvx-field mt-2.5 w-full px-4 py-3.5 text-sm"
                       >
                         {EVENT_TYPES.map((type) => (
                           <option key={type} value={type} className="bg-void text-ivory">

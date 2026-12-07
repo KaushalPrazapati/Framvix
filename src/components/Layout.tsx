@@ -13,24 +13,23 @@ export function Layout() {
   }, [location.pathname]);
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-void text-ivory">
+    <div className="fvx-public-shell relative flex min-h-screen flex-col bg-void text-ivory">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:border focus:border-copper focus:bg-void focus:px-4 focus:py-2 focus:text-xs focus:uppercase focus:tracking-editorial focus:text-ivory"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:border focus:border-copper focus:bg-void focus:px-5 focus:py-3 focus:text-xs focus:uppercase focus:tracking-editorial focus:text-ivory"
       >
         Skip to content
       </a>
 
       <div aria-hidden="true" className="film-grain pointer-events-none fixed inset-0 z-30" />
-
       <Navbar />
 
-      <main id="main-content" className="flex-1">
+      <main id="main-content" className="min-w-0 flex-1">
         <motion.div
           key={location.pathname}
-          initial={prefersReducedMotion ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
         >
           <Outlet />
         </motion.div>

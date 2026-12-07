@@ -8,6 +8,7 @@ interface SEOProps {
   image?: string;
   type?: 'website' | 'article';
   jsonLd?: Record<string, unknown>;
+  noIndex?: boolean;
 }
 
 function upsertMeta(selector: string, attrName: 'name' | 'property', key: string, content: string) {
@@ -27,6 +28,7 @@ export function SEO({
   image = siteConfig.assets.markDark,
   type = 'website',
   jsonLd,
+  noIndex = false,
 }: SEOProps) {
   useEffect(() => {
     const cleanPath = path.startsWith('/') ? path : `/${path}`;
@@ -36,6 +38,7 @@ export function SEO({
     document.title = title;
 
     upsertMeta('meta[name="description"]', 'name', 'description', description);
+    upsertMeta('meta[name="robots"]', 'name', 'robots', noIndex ? 'noindex, nofollow' : 'index, follow');
     upsertMeta('meta[property="og:title"]', 'property', 'og:title', title);
     upsertMeta('meta[property="og:description"]', 'property', 'og:description', description);
     upsertMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
@@ -81,7 +84,7 @@ export function SEO({
       script.textContent = JSON.stringify(payload);
       document.head.appendChild(script);
     }
-  }, [title, description, path, image, type, jsonLd]);
+  }, [title, description, path, image, type, jsonLd, noIndex]);
 
   return null;
 }

@@ -1,6 +1,6 @@
 // @ts-nocheck — Deno Supabase Edge Function runtime
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { corsHeaders, hashPasscode, jsonResponse } from '../_shared/cors.ts';
+import { corsHeaders, constantTimeEqual, hashPasscode, jsonResponse } from '../_shared/cors.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -10,7 +10,6 @@ Deno.serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-    const pepper = Deno.env.get('GALLERY_PASSCODE_PEPPER') ?? 'framvix-default-pepper-change-me';
 
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
@@ -113,9 +112,32 @@ Deno.serve(async (req) => {
 
       // Optional extra gallery passcode check
       if (album.passcode_hash) {
+        const { data: pepper, error: pepperError } = await adminClient.rpc('get_gallery_passcode_pepper');
+        if (pepperError || typeof pepper !== 'string' || pepper.length < 32) {
+          console.error('Gallery pepper could not be loaded from Vault:', pepperError?.message);
+          return jsonResponse({ error: 'Gallery passcode security is not configured. Contact the studio.' }, 503);
+        }
         const provided = passcode || req.headers.get('x-gallery-passcode') || '';
+        if (typeof provided !== 'string' || provided.trim().length < 8 || provided.trim().length > 128) {
+          return jsonResponse({ error: 'Gallery passcode required or incorrect', code: 'PASSCODE_REQUIRED' }, 403);
+        }
         const providedHash = await hashPasscode(provided, pepper);
-        if (!provided || providedHash !== album.passcode_hash) {
+        if (!constantTimeEqual(providedHash, album.passcode_hash)) {
+          const { data: attemptRows, error: attemptError } = await adminClient.rpc(
+            'consume_gallery_passcode_attempt',
+            { p_user_id: userId, p_album_id: albumId }
+          );
+          if (attemptError) {
+            console.error('Passcode attempt limiter failed:', attemptError.message);
+            return jsonResponse({ error: 'Gallery passcode verification is temporarily unavailable.' }, 503);
+          }
+          const attempt = Array.isArray(attemptRows) ? attemptRows[0] : attemptRows;
+          if (!attempt?.allowed) {
+            return jsonResponse({
+              error: 'Too many incorrect passcode attempts. Try again later.',
+              retryAfterSeconds: attempt?.retry_after_seconds ?? 900,
+            }, 429);
+          }
           return jsonResponse({ error: 'Gallery passcode required or incorrect', code: 'PASSCODE_REQUIRED' }, 403);
         }
       }
