@@ -43,6 +43,10 @@ export function WorkPage() {
     if (activeCategory === 'All') return authenticFrames;
     return authenticFrames.filter((frame) => frame.category === activeCategory);
   }, [activeCategory, authenticFrames]);
+  const previewFrames = portfolioFrames.filter((frame) => frame.isPlaceholder || frame.src.includes('/media/placeholders/'))
+    .filter((frame) => activeCategory === 'All' || frame.category === activeCategory);
+  const displayFrames = filteredFrames.length > 0 ? filteredFrames : previewFrames;
+  const showingPreview = filteredFrames.length === 0 && previewFrames.length > 0;
 
   return (
     <>
@@ -59,9 +63,9 @@ export function WorkPage() {
             title="Frames with"
             accent="a feeling."
             description="A considered collection of weddings, pre-weddings and intimate celebrations—photographed with a documentary eye and an editorial finish."
-            imageSrc={authenticFrames[0]?.src}
-            imageAlt={authenticFrames[0]?.alt ?? "FRAMVIX Studio selected wedding photograph"}
-            imageLabel="A selected frame"
+            imageSrc={authenticFrames[0]?.src ?? previewFrames[0]?.src}
+            imageAlt={authenticFrames[0]?.alt ?? previewFrames[0]?.alt ?? "FRAMVIX Studio photography preview"}
+            imageLabel={authenticFrames.length ? "A selected frame" : "Studio direction preview"}
             meta="Wedding · Pre-wedding · Celebrations"
           />
 
@@ -74,17 +78,23 @@ export function WorkPage() {
             />
           </div>
 
+          {showingPreview && (
+            <div className="fvx-collection-preview-note mt-8">
+              <strong>Studio direction preview</strong>
+              <span>These illustrative frames show the visual approach only. They are not presented as commissioned client assignments.</span>
+            </div>
+          )}
           <div className="mt-4 flex items-center justify-between text-xs uppercase tracking-editorial text-muted">
             <span>
-              Showing {filteredFrames.length}{' '}
-              {filteredFrames.length === 1 ? 'Frame' : 'Frames'}
+              Showing {displayFrames.length}{' '}
+              {displayFrames.length === 1 ? 'Frame' : 'Frames'}{showingPreview ? ' · preview' : ''}
             </span>
             <span className="hidden sm:inline">Click any photograph for fullscreen view</span>
           </div>
 
           <div className="mt-10">
-            {filteredFrames.length > 0 ? (
-              <GalleryGrid frames={filteredFrames} onOpenLightbox={(idx) => setLightboxIndex(idx)} />
+            {displayFrames.length > 0 ? (
+              <GalleryGrid frames={displayFrames} onOpenLightbox={(idx) => setLightboxIndex(idx)} />
             ) : (
               <div className="fvx-empty-state">
                 <div className="max-w-lg">
@@ -102,7 +112,7 @@ export function WorkPage() {
       <BookingCTA />
 
       <Lightbox
-        items={filteredFrames}
+        items={displayFrames}
         currentIndex={lightboxIndex}
         onClose={() => setLightboxIndex(null)}
         onNavigate={(next) => setLightboxIndex(next)}
