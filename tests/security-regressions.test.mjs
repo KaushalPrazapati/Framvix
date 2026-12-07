@@ -7,7 +7,7 @@ const migration = read('../supabase/migrations/20261207231700_security_hardening
 
 test('ZIP gallery permissions are scoped to the authenticated client', () => {
   const source = read('../supabase/functions/download-album/index.ts');
-  assert.match(source, /\.eq\('album_id', albumId\)[\s\S]{0,100}\.eq\('client_id', clientRow\?\.id \?\? ''\)/);
+  assert.match(source, /\.eq\('user_id', userData\.user\.id\)[\s\S]{0,500}\.eq\('client_id', clientRow\.id\)/);
 });
 
 test('public story media overrides fail closed on lookup errors', () => {
