@@ -1,35 +1,67 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  AlertTriangle, CalendarDays, ClipboardCheck, ExternalLink, FileCheck2, FolderKanban,
-  Images, LayoutDashboard, LogOut, Menu, PackageCheck, Settings, ShieldAlert, UploadCloud,
-  Users, X, Sparkles,
+  AlertTriangle,
+  ArrowUpRight,
+  CalendarDays,
+  ChevronRight,
+  ClipboardCheck,
+  ExternalLink,
+  FileCheck2,
+  FolderKanban,
+  Images,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  PackageCheck,
+  Settings,
+  ShieldAlert,
+  Sparkles,
+  UploadCloud,
+  Users,
+  X,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { siteConfig } from '@/data/siteConfig';
 
-const adminNav = [
-  { label: 'Overview', path: '/admin/dashboard', icon: LayoutDashboard },
-  { label: 'Bookings', path: '/admin/bookings', icon: ClipboardCheck },
-  { label: 'Calendar', path: '/admin/calendar', icon: CalendarDays },
-  { label: 'Clients', path: '/admin/clients', icon: Users },
-  { label: 'Projects', path: '/admin/projects', icon: FolderKanban },
-  { label: 'Galleries', path: '/admin/galleries', icon: Images },
-  { label: 'Media studio', path: '/admin/media', icon: UploadCloud },
-  { label: 'Deliveries', path: '/admin/deliveries', icon: PackageCheck },
+const studioNav = [
+  { label: 'Overview', path: '/admin/dashboard', icon: LayoutDashboard, hint: 'At a glance' },
+  { label: 'Bookings', path: '/admin/bookings', icon: ClipboardCheck, hint: 'Leads & events' },
+  { label: 'Calendar', path: '/admin/calendar', icon: CalendarDays, hint: 'Studio schedule' },
+  { label: 'Clients', path: '/admin/clients', icon: Users, hint: 'People & access' },
+  { label: 'Projects', path: '/admin/projects', icon: FolderKanban, hint: 'Productions' },
+  { label: 'Galleries', path: '/admin/galleries', icon: Images, hint: 'Private albums' },
+  { label: 'Media studio', path: '/admin/media', icon: UploadCloud, hint: 'Upload & curate' },
+  { label: 'Deliveries', path: '/admin/deliveries', icon: PackageCheck, hint: 'Client handover' },
 ];
 
-const privacyNav = [
-  { label: 'Privacy incidents', path: '/admin/privacy', icon: AlertTriangle },
-  { label: 'Consent ledger', path: '/admin/consents', icon: FileCheck2 },
-  { label: 'Data requests', path: '/admin/data-requests', icon: ShieldAlert },
-  { label: 'Settings', path: '/admin/settings', icon: Settings },
+const trustNav = [
+  { label: 'Privacy incidents', path: '/admin/privacy', icon: AlertTriangle, hint: 'Security response' },
+  { label: 'Consent ledger', path: '/admin/consents', icon: FileCheck2, hint: 'Publication records' },
+  { label: 'Data requests', path: '/admin/data-requests', icon: ShieldAlert, hint: 'Privacy requests' },
+  { label: 'Settings', path: '/admin/settings', icon: Settings, hint: 'Studio configuration' },
 ];
+
+const allNav = [...studioNav, ...trustNav];
+
+function getPageLabel(pathname: string) {
+  return allNav.find((item) => item.path === pathname)?.label ?? 'Studio workspace';
+}
 
 export function AdminLayout({ children }: { children: ReactNode }) {
   const { profile, role, signOut } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const location = useLocation();
   const navigate = useNavigate();
+
+  const pageLabel = useMemo(() => getPageLabel(location.pathname), [location.pathname]);
+  const initials = (profile?.full_name || profile?.email || 'F')
+    .trim()
+    .split(/\\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase();
 
   const handleLogout = async () => {
     await signOut();
@@ -50,106 +82,140 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     };
   }, [sidebarOpen]);
 
-  const renderLinks = (items: typeof adminNav) => items.map((item) => {
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [location.pathname]);
+
+  const renderLinks = (items: typeof studioNav) => items.map((item) => {
     const Icon = item.icon;
     return (
       <NavLink
         key={item.path}
         to={item.path}
+        end
         onClick={() => setSidebarOpen(false)}
-        className={({ isActive }) =>
-          `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-all ${
-            isActive
-              ? 'bg-gradient-to-r from-[#d6a36d]/[0.16] to-[#d6a36d]/[0.045] text-[#f2c89d] ring-1 ring-inset ring-[#d6a36d]/20'
-              : 'text-white/55 hover:bg-white/[0.045] hover:text-white/90'
-          }`
-        }
+        className={({ isActive }) => `fvx-admin-navlink group ${isActive ? 'is-active' : ''}`}
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.045] text-current transition-colors group-hover:bg-white/[0.07]">
-          <Icon className="h-4 w-4" strokeWidth={1.7} />
+        <span className="fvx-admin-navicon">
+          <Icon className="h-[17px] w-[17px]" strokeWidth={1.7} />
         </span>
-        <span>{item.label}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[13px] font-semibold">{item.label}</span>
+          <span className="mt-0.5 block truncate text-[10px] font-medium opacity-55">{item.hint}</span>
+        </span>
+        <ChevronRight className="fvx-admin-navchevron h-3.5 w-3.5 shrink-0" />
       </NavLink>
     );
   });
 
   const sidebar = (
-    <div className="flex h-full flex-col px-4 py-5">
-      <div className="flex items-center justify-between border-b border-white/[0.08] px-2 pb-5">
-        <Link to="/admin/dashboard" className="min-w-0">
-          <img src={siteConfig.assets.logoHorizontal} alt="FRAMVIX Studio" className="h-7 w-auto object-contain" />
-          <span className="mt-2 block text-[10px] font-semibold uppercase tracking-[0.19em] text-[#d6a36d]">
-            Studio workspace · {role ?? 'Member'}
+    <div className="fvx-admin-sidebar-inner flex min-h-full flex-col px-4 pb-4 pt-5 sm:px-5">
+      <div className="fvx-admin-brand">
+        <Link to="/admin/dashboard" className="flex min-w-0 items-center gap-3">
+          <span className="fvx-admin-brandmark">
+            <img src={siteConfig.assets.logoHorizontal} alt="FRAMVIX Studio" />
           </span>
         </Link>
-        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#d6a36d]/20 bg-[#d6a36d]/[0.08] text-[#e6b987]">
-          <Sparkles className="h-4 w-4" />
-        </span>
-      </div>
-
-      <div className="mt-6">
-        <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Studio</p>
-        <nav aria-label="Studio navigation" className="space-y-1">{renderLinks(adminNav)}</nav>
+        <div className="mt-3 flex items-center justify-between gap-2">
+          <span className="text-[9px] font-bold uppercase tracking-[0.23em] text-white/36">Studio workspace</span>
+          <span className="fvx-admin-role">{role ?? 'Member'}</span>
+        </div>
       </div>
 
       <div className="mt-7">
-        <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Trust & settings</p>
-        <nav aria-label="Privacy and settings navigation" className="space-y-1">{renderLinks(privacyNav)}</nav>
+        <p className="fvx-admin-navgroup">Manage studio</p>
+        <nav aria-label="Studio navigation" className="mt-2 space-y-1">{renderLinks(studioNav)}</nav>
       </div>
 
-      <div className="mt-auto rounded-2xl border border-white/[0.08] bg-white/[0.035] p-3">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#e6b987] to-[#8f5d3b] text-xs font-bold text-[#17120e]">
-            {(profile?.full_name || profile?.email || 'F').slice(0, 1).toUpperCase()}
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold text-white/90">{profile?.full_name || 'Studio team'}</p>
-            <p className="truncate text-[10px] text-white/40">{profile?.email}</p>
-          </div>
+      <div className="mt-7">
+        <p className="fvx-admin-navgroup">Trust & governance</p>
+        <nav aria-label="Privacy and settings navigation" className="mt-2 space-y-1">{renderLinks(trustNav)}</nav>
+      </div>
+
+      <div className="mt-auto pt-8">
+        <div className="fvx-admin-side-note">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#d6a36d]/20 bg-[#d6a36d]/[0.08] text-[#e7b989]">
+            <Sparkles className="h-4 w-4" />
+          </span>
+          <p className="mt-3 text-[11px] font-semibold text-white/85">Every frame has a story.</p>
+          <p className="mt-1 text-[10px] leading-relaxed text-white/42">Keep the craft moving. Your studio, in one place.</p>
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <Link to="/" className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/[0.09] px-2 py-2 text-[10px] font-semibold text-white/65 transition-colors hover:border-white/20 hover:text-white">
-            Public site <ExternalLink className="h-3 w-3" />
-          </Link>
-          <button type="button" onClick={() => void handleLogout()} className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#d6a36d]/25 bg-[#d6a36d]/[0.07] px-2 py-2 text-[10px] font-semibold text-[#e6b987] transition-colors hover:bg-[#d6a36d]/[0.14]">
-            <LogOut className="h-3 w-3" /> Sign out
-          </button>
+
+        <div className="fvx-admin-profile mt-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="fvx-admin-avatar">{initials || 'F'}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[12px] font-semibold text-white/90">{profile?.full_name || 'Studio team'}</span>
+              <span className="mt-0.5 block truncate text-[10px] text-white/42">{profile?.email}</span>
+            </span>
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <Link to="/" className="fvx-admin-profile-action">
+              <ExternalLink className="h-3.5 w-3.5" /> Website
+            </Link>
+            <button type="button" onClick={() => void handleLogout()} className="fvx-admin-profile-action is-signout">
+              <LogOut className="h-3.5 w-3.5" /> Sign out
+            </button>
+          </div>
         </div>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-[#09090c] text-[#f5f1eb] lg:flex">
-      <aside className="hidden w-[276px] shrink-0 border-r border-white/[0.07] bg-[#0d0d11] lg:block">
-        <div className="sticky top-0 h-screen overflow-y-auto">{sidebar}</div>
+    <div className="fvx-admin-app min-h-screen text-[#f5f1eb] lg:flex">
+      <aside className="fvx-admin-desktop-sidebar hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:block lg:w-[268px]">
+        {sidebar}
       </aside>
 
-      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/[0.07] bg-[#0b0b0f]/85 px-4 py-3.5 backdrop-blur-xl lg:hidden">
-          <Link to="/admin/dashboard">
-            <img src={siteConfig.assets.logoHorizontal} alt="FRAMVIX Studio" className="h-6 w-auto object-contain" />
-          </Link>
-          <button
-            type="button"
-            onClick={() => setSidebarOpen((open) => !open)}
-            aria-label={sidebarOpen ? 'Close studio navigation' : 'Open studio navigation'}
-            aria-expanded={sidebarOpen}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white"
-          >
-            {sidebarOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
+      {sidebarOpen && (
+        <div className="fvx-admin-mobile-overlay fixed inset-0 z-[70] lg:hidden" onClick={() => setSidebarOpen(false)}>
+          <aside className="fvx-admin-mobile-drawer h-full w-[min(88vw,340px)] overflow-y-auto" onClick={(event) => event.stopPropagation()}>
+            <div className="flex items-center justify-end px-4 pt-3">
+              <button type="button" aria-label="Close navigation" onClick={() => setSidebarOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-white/65">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            {sidebar}
+          </aside>
+        </div>
+      )}
+
+      <div className="min-h-screen min-w-0 flex-1 lg:ml-[268px]">
+        <header className="fvx-admin-topbar sticky top-0 z-30">
+          <div className="flex h-[66px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-9">
+            <div className="flex min-w-0 items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(true)}
+                aria-label="Open studio navigation"
+                aria-expanded={sidebarOpen}
+                className="fvx-admin-menu-button lg:hidden"
+              >
+                <Menu className="h-4 w-4" />
+              </button>
+              <div className="min-w-0">
+                <div className="hidden items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-white/30 sm:flex">
+                  <span>FRAMVIX</span><ChevronRight className="h-3 w-3" /><span>Studio workspace</span>
+                </div>
+                <p className="truncate text-[13px] font-semibold text-white/88 sm:mt-1 sm:text-sm">{pageLabel}</p>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              <span className="fvx-admin-live"><span /> Workspace</span>
+              <Link to="/" className="fvx-admin-top-action hidden sm:inline-flex">
+                View website <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+              <span className="hidden h-8 w-px bg-white/10 sm:block" />
+              <span className="fvx-admin-top-avatar" title={profile?.full_name || profile?.email || 'Admin'}>
+                {initials || 'F'}
+              </span>
+            </div>
+          </div>
         </header>
 
-        {sidebarOpen && (
-          <div className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden" onClick={() => setSidebarOpen(false)}>
-            <aside className="h-full w-[min(86vw,320px)] overflow-y-auto border-r border-white/10 bg-[#0d0d11] shadow-2xl" onClick={(event) => event.stopPropagation()}>
-              {sidebar}
-            </aside>
-          </div>
-        )}
-
-        <main className="admin-content mx-auto w-full max-w-[1600px] min-w-0 flex-1 px-4 py-6 sm:px-7 sm:py-8 lg:px-10 lg:py-10">
+        <main className="admin-content fvx-admin-main mx-auto min-h-[calc(100vh-66px)] w-full min-w-0 max-w-[1680px] px-4 py-6 sm:px-6 sm:py-8 lg:px-9 lg:py-9">
           {children}
         </main>
       </div>
