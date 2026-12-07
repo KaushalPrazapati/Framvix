@@ -29,7 +29,7 @@ export function FilmsPage() {
         path="/films"
       />
 
-      <section id="page-content" className="bg-void pb-24 sm:pb-32">
+      <section className="bg-void pb-24 sm:pb-32">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           <PublicPageHero
             eyebrow="FRAMVIX Films"
@@ -42,7 +42,7 @@ export function FilmsPage() {
             meta="Wedding films · Motion stories"
           />
 
-          <div className="mt-10">
+          <div id="collection-content" className="mt-10">
             <CategoryFilter
               categories={filmCategories}
               active={activeCategory}
