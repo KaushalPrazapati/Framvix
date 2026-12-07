@@ -11,6 +11,7 @@ import { Layout } from '@/components/Layout';
 import { HomePage } from '@/pages/HomePage';
 import { ServicesPage } from '@/pages/ServicesPage';
 import { PackagesPage } from '@/pages/PackagesPage';
+import { JournalPage } from '@/pages/JournalPage';
 import { WorkPage } from '@/pages/WorkPage';
 import { StoriesPage } from '@/pages/StoriesPage';
 import { StoryDetailPage } from '@/pages/StoryDetailPage';
@@ -66,6 +67,7 @@ export function App() {
                 <Route path="/work" element={<WorkPage />} />
                 <Route path="/services" element={<ServicesPage />} />
                 <Route path="/packages" element={<PackagesPage />} />
+                <Route path="/journal" element={<JournalPage />} />
                 <Route path="/stories" element={<StoriesPage />} />
                 <Route path="/stories/project/:slug" element={<PublicProjectStoryPage />} />
                 <Route path="/stories/:slug" element={<StoryDetailPage />} />

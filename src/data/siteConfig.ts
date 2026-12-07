@@ -59,13 +59,13 @@ export const siteConfig = {
 
   navigation: [
     { label: 'Home', path: '/' },
-    { label: 'Work', path: '/work' },
+    { label: 'About', path: '/about' },
     { label: 'Services', path: '/services' },
     { label: 'Packages', path: '/packages' },
-    { label: 'Stories', path: '/stories' },
+    { label: 'Gallery', path: '/work' },
     { label: 'Films', path: '/films' },
-    { label: 'About', path: '/about' },
-    { label: 'Contact', path: '/contact' },
+    { label: 'Stories', path: '/stories' },
+    { label: 'Journal', path: '/journal' },
   ],
 } as const;
 

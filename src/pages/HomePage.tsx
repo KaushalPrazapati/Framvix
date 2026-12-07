@@ -1,201 +1,206 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Check, Play } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Play, Sparkles } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { CinematicHero } from '@/components/CinematicHero';
 import { SectionHeading } from '@/components/SectionHeading';
 import { EditorialImage } from '@/components/EditorialImage';
-import { Reveal } from '@/components/Reveal';
-import { VideoModal } from '@/components/VideoModal';
+import { ProjectCard } from '@/components/ProjectCard';
+import { StoryCard } from '@/components/StoryCard';
 import { BookingCTA } from '@/components/BookingCTA';
-import { filmsCatalog } from '@/data/films';
+import { Reveal } from '@/components/Reveal';
+import { Lightbox } from '@/components/Lightbox';
+import { VideoModal } from '@/components/VideoModal';
 import { portfolioFrames } from '@/data/portfolio';
-import type { FilmItem } from '@/types/content';
+import { weddingStories } from '@/data/stories';
+import { filmsCatalog } from '@/data/films';
+import { siteConfig } from '@/data/siteConfig';
+import type { FilmItem, MediaAsset } from '@/types/content';
 
-const offerings = [
-  { number: '01', title: 'Wedding photography', description: 'A thoughtful record of the ceremony, the family, the details and everything in between.', image: '/media/placeholders/bridal-portrait.jpg', alt: 'Editorial bridal portrait preview', service: 'Wedding photography' },
-  { number: '02', title: 'Wedding films', description: 'A moving keepsake shaped by atmosphere, natural sound and the emotion of the day.', image: '/media/placeholders/wedding-varmala.jpg', alt: 'Wedding ceremony film preview', service: 'Wedding cinematography' },
-  { number: '03', title: 'Pre-wedding stories', description: 'An unhurried session built around your chemistry, a place you love and a little room to be yourselves.', image: '/media/placeholders/prewedding-river.jpg', alt: 'Pre-wedding photography preview beside a river', service: 'Pre-wedding photography and film' },
-  { number: '04', title: 'Rituals & celebrations', description: 'Mehndi, haldi, engagement, sangeet and the gatherings that make a wedding a family story.', image: '/media/placeholders/mehndi-artistry.jpg', alt: 'Mehndi detail photography preview', service: 'Wedding events and celebrations' },
-];
-
-const process = [
-  { number: '01', title: 'A conversation', copy: 'Tell us your date, venue, events and what matters most to you.' },
-  { number: '02', title: 'A considered plan', copy: 'We shape the coverage, creative direction and deliverables around your celebration.' },
-  { number: '03', title: 'Present, not posed', copy: 'On the day, we work with care—observing the real moments as they unfold.' },
-  { number: '04', title: 'Made to revisit', copy: 'Your selected photographs and films are edited and delivered through a private client experience.' },
+const services = [
+  { no: '01', label: 'Wedding Photography', intro: 'Candid moments, portraits and every ritual in between.', image: '/media/placeholders/bridal-portrait.jpg', category: 'Weddings' },
+  { no: '02', label: 'Wedding Cinematography', intro: 'Your day, told through movement, voices and atmosphere.', image: '/media/placeholders/wedding-varmala.jpg', category: 'Wedding Films' },
+  { no: '03', label: 'Pre-Wedding Stories', intro: 'A relaxed couple session with a visual direction of its own.', image: '/media/placeholders/prewedding-river.jpg', category: 'Pre-Weddings' },
+  { no: '04', label: 'Engagements & Celebrations', intro: 'The gatherings and traditions that make it all personal.', image: '/media/placeholders/celebration-sangeet.jpg', category: 'Engagements' },
 ];
 
 const questions = [
-  { q: 'How do we check availability for our wedding date?', a: 'Send us your event date, city or venue, and the functions you are planning through the enquiry form. We will review the details and confirm the next steps directly.' },
-  { q: 'Do you travel outside Patna?', a: 'Yes. FRAMVIX is based in Patna, Bihar and considers celebrations across India. Travel, stay and event logistics are discussed in the written proposal.' },
-  { q: 'Can we book photography and cinematography together?', a: 'Yes. You can request still photography, cinematography or a combined coverage plan. The final crew, schedule and deliverables are confirmed in your quote.' },
-  { q: 'When will we receive our photographs and films?', a: 'Delivery timelines depend on the number of events and the selected deliverables. Your proposal will state the agreed timeline before booking.' },
-  { q: 'Will our photographs be shared publicly?', a: 'No public sharing is assumed. Selected work is published only after the studio records the required client permissions. Private client galleries remain separate.' },
-  { q: 'Can we request an album or additional coverage?', a: 'Share your preferences in the enquiry. Album design, extra event coverage and other additions can be discussed and quoted as part of your coverage plan.' },
+  { question: 'How do we check whether our date is available?', answer: 'Send your event date, city or venue, and the functions you are planning through the enquiry form. We will review the details and respond directly.' },
+  { question: 'Do you travel outside Patna?', answer: 'Yes. FRAMVIX is based in Patna, Bihar and considers celebrations across India. Travel and event logistics are discussed in your written proposal.' },
+  { question: 'Can we book photography and cinematography together?', answer: 'Yes. You can request still photography, cinematography or combined coverage. The final crew, schedule and deliverables are confirmed in your quote.' },
+  { question: 'When will our photographs and films be delivered?', answer: 'Delivery timelines depend on the number of events and selected deliverables. The agreed timeline will be included in your proposal before confirmation.' },
+  { question: 'Will our wedding be shared on the public website?', answer: 'No public sharing is assumed. Selected work is published only after the studio records the required client permission. Private galleries remain separate.' },
 ];
 
 export function HomePage() {
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [activeFilm, setActiveFilm] = useState<FilmItem | null>(null);
-  const previewFrames = portfolioFrames.slice(0, 4);
-  const previewFilms = filmsCatalog.filter((film) => film.videoUrl && film.sourceType !== 'pending').slice(0, 2);
+  const displayFrames = portfolioFrames.slice(0, 6);
+  const displayStories = weddingStories.filter((story) => story.isSampleShowcase).slice(0, 3);
+  const displayFilms = filmsCatalog.filter((film) => Boolean(film.videoUrl) && film.sourceType !== 'pending').slice(0, 3);
+
+  const openFrame = (item: MediaAsset) => {
+    const index = displayFrames.findIndex((frame) => frame.id === item.id);
+    setLightboxIndex(index < 0 ? 0 : index);
+  };
 
   return (
     <>
-      <SEO
-        title="FRAMVIX Studio — Wedding Photography & Cinematography | Patna, India"
-        description="Thoughtful wedding photography and cinematic films from FRAMVIX Studio, Patna. Documenting weddings, pre-weddings and celebrations across India."
-        path="/"
-      />
+      <SEO title="FRAMVIX Studio — Wedding Photography & Cinematography | Patna, India"
+        description="Thoughtful wedding photography and cinematic films from FRAMVIX Studio, Patna. Documenting weddings, pre-weddings and celebrations across India." path="/" />
       <CinematicHero />
 
-      <section id="studio-note" className="fvx-home-note">
-        <div className="fvx-home-container fvx-home-note-grid">
-          <Reveal className="fvx-home-note-copy">
-            <span className="fvx-eyebrow"><i /> A studio for stories</span>
-            <h2>Not just how it looked.<br /><em>How it felt.</em></h2>
-            <p>There is the grand moment everyone waits for. And then there are the quieter ones—the hand held a little tighter, a parent watching from across the room, the laughter between rituals. We make room for both.</p>
-            <p>Based in Patna and working across India, FRAMVIX brings photography and cinema together with a calm, thoughtful approach to your celebration.</p>
-            <Link className="fvx-underlined-link" to="/about">Meet the studio <ArrowUpRight size={15} /></Link>
-          </Reveal>
-          <Reveal className="fvx-home-note-image" delay={0.1}>
-            <EditorialImage src="/media/placeholders/studio-bts.jpg" alt="FRAMVIX studio direction preview" aspect="landscape" className="h-full" />
-            <span className="fvx-image-note">STUDIO PREVIEW / 01</span>
-          </Reveal>
+      <section className="fvx-trust-strip">
+        <div className="fvx-trust-strip-inner">
+          <div><span>01</span><strong>Photography</strong><small>Honest, emotion-led stills</small></div>
+          <div><span>02</span><strong>Cinematography</strong><small>Films shaped around feeling</small></div>
+          <div><span>03</span><strong>Private delivery</strong><small>Your memories, in your hands</small></div>
+          <div><span>04</span><strong>Patna to India</strong><small>One studio, many stories</small></div>
         </div>
       </section>
 
-      <section className="fvx-home-services">
-        <div className="fvx-home-container">
-          <div className="fvx-home-section-top">
-            <SectionHeading eyebrow="What we create" title="One celebration. Many ways to remember." subtitle="Choose the coverage that fits your story. Every proposal is shaped around your event schedule and priorities." />
-            <Link to="/services" className="fvx-underlined-link">View all services <ArrowUpRight size={15} /></Link>
+      <section id="home-films" className="fvx-home-films">
+        <div className="fvx-section-container">
+          <div className="fvx-section-head-row">
+            <SectionHeading eyebrow="FRAMVIX films" title="Feel the day all over again." subtitle="Wedding films, teasers and motion stories shaped around real moments and the atmosphere of your celebration." />
+            <Link to="/films" className="fvx-round-link">Explore all films <ArrowUpRight size={16} /></Link>
           </div>
-          <div className="fvx-home-offerings">
-            {offerings.map((item) => (
-              <Link key={item.number} to={`/contact?brief=${encodeURIComponent(`I am interested in ${item.service}.`)}`} className="fvx-home-offering">
-                <div className="fvx-home-offering-image">
-                  <img src={item.image} alt={item.alt} loading="lazy" />
-                  <span>{item.number}</span>
-                  <ArrowUpRight className="fvx-home-offering-arrow" size={18} />
-                </div>
-                <div className="fvx-home-offering-copy">
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
-                  <span>Explore coverage <ArrowRight size={14} /></span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="fvx-home-work">
-        <div className="fvx-home-container">
-          <div className="fvx-home-section-top">
-            <SectionHeading eyebrow="A visual preview" title="Frames that hold a feeling." subtitle="A glimpse into the visual direction and image treatments we love. Replace these studio previews with approved FRAMVIX assignments before launch." />
-            <Link to="/work" className="fvx-underlined-link">Open the portfolio <ArrowUpRight size={15} /></Link>
-          </div>
-          <div className="fvx-home-work-grid">
-            {previewFrames.map((frame, index) => (
-              <Link key={frame.id} to="/work" className={`fvx-home-frame fvx-home-frame-${index + 1}`}>
-                <img src={frame.src} alt={frame.alt} loading="lazy" />
-                <span className="fvx-home-frame-index">0{index + 1} / PREVIEW</span>
-                <span className="fvx-home-frame-caption">{frame.category}<ArrowUpRight size={16} /></span>
-              </Link>
-            ))}
-          </div>
-          <p className="fvx-home-disclaimer"><span /> Images shown are studio direction previews, not represented as commissioned client work.</p>
-        </div>
-      </section>
-
-      <section className="fvx-home-films">
-        <div className="fvx-home-container">
-          <div className="fvx-home-section-top">
-            <SectionHeading eyebrow="Motion picture" title="The day, in motion." subtitle="A wedding film should bring you back to the voices, the atmosphere and the feeling—not just the schedule." />
-            <Link to="/films" className="fvx-underlined-link">Visit FRAMVIX Films <ArrowUpRight size={15} /></Link>
-          </div>
-          <div className="fvx-home-film-grid">
-            {previewFilms.map((film) => (
-              <article className="fvx-home-film" key={film.id}>
-                <button type="button" className="fvx-home-film-poster" onClick={() => setActiveFilm(film)} aria-label={`Play studio preview: ${film.title}`}>
+          <div className="fvx-film-showcase">
+            {displayFilms.map((film, index) => (
+              <article className={'fvx-film-card fvx-film-card-' + (index + 1)} key={film.id}>
+                <button type="button" className="fvx-film-poster" onClick={() => setActiveFilm(film)} aria-label={'Play preview: ' + film.title}>
                   <img src={film.poster} alt={film.posterAlt} loading="lazy" />
-                  <span className="fvx-home-film-play"><Play size={20} fill="currentColor" /></span>
-                  <span className="fvx-home-film-duration">{film.duration}</span>
+                  <span className="fvx-film-play"><Play size={18} fill="currentColor" /></span>
+                  <span className="fvx-film-length">{film.duration}</span>
                 </button>
-                <div className="fvx-home-film-meta"><span>{film.category}</span><span>Studio preview</span></div>
-                <h3>{film.title}</h3>
-                <p>{film.description}</p>
+                <div className="fvx-film-info">
+                  <span>{film.category} <i /> Studio preview</span>
+                  <h3>{film.title}</h3>
+                  <p>{film.description}</p>
+                </div>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="fvx-home-process">
-        <div className="fvx-home-container">
-          <SectionHeading eyebrow="The FRAMVIX experience" title="Clear from the first conversation." subtitle="The best work starts with good preparation. Here is how we take an enquiry from an idea to a finished keepsake." />
-          <div className="fvx-home-process-grid">
-            {process.map((step) => (
-              <Reveal key={step.number} className="fvx-home-process-step">
-                <span>{step.number}</span>
-                <h3>{step.title}</h3>
-                <p>{step.copy}</p>
-              </Reveal>
+      <section className="fvx-home-about">
+        <div className="fvx-section-container fvx-home-about-grid">
+          <Reveal className="fvx-home-about-image">
+            <EditorialImage src="/media/placeholders/studio-bts.jpg" alt="FRAMVIX Studio visual direction preview" aspect="portrait" className="h-full" priority />
+            <span className="fvx-image-caption"><Sparkles size={13} /> A studio for your story</span>
+          </Reveal>
+          <Reveal className="fvx-home-about-copy" delay={0.1}>
+            <span className="fvx-section-eyebrow"><i /> A little about FRAMVIX</span>
+            <h2>We don’t just capture how it looked.<br /><em>We keep how it felt.</em></h2>
+            <p>Every celebration has its own rhythm. We look for the grand moments everyone waits for—and the quieter gestures that make the day yours. Based in Patna, FRAMVIX brings wedding photography and cinema together with a thoughtful, personal approach.</p>
+            <div className="fvx-home-about-points">
+              <span><Check size={15} /> Emotion-led photography</span>
+              <span><Check size={15} /> Story-first wedding films</span>
+              <span><Check size={15} /> Permission-led public sharing</span>
+            </div>
+            <Link to="/about" className="fvx-round-link">Meet the studio <ArrowUpRight size={16} /></Link>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="fvx-home-services">
+        <div className="fvx-section-container">
+          <div className="fvx-section-head-row">
+            <SectionHeading eyebrow="What we offer" title="Every celebration, thoughtfully covered." subtitle="From the first promise to the final dance, choose the stills and films that make sense for your day." />
+            <Link to="/services" className="fvx-round-link">View all services <ArrowUpRight size={16} /></Link>
+          </div>
+          <div className="fvx-service-cards">
+            {services.map((service) => (
+              <Link key={service.no} to={'/services#' + service.category.toLowerCase().replaceAll(' ', '-')}
+                className="fvx-service-card">
+                <div className="fvx-service-card-image">
+                  <img src={service.image} alt={service.label + ' preview'} loading="lazy" />
+                  <span className="fvx-service-card-no">{service.no}</span>
+                  <span className="fvx-service-card-arrow"><ArrowUpRight size={17} /></span>
+                </div>
+                <div className="fvx-service-card-copy">
+                  <h3>{service.label}</h3>
+                  <p>{service.intro}</p>
+                  <span>Discover coverage <ArrowRight size={14} /></span>
+                </div>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="fvx-home-trust">
-        <div className="fvx-home-container fvx-home-trust-grid">
-          <div>
-            <span className="fvx-eyebrow"><i /> The FRAMVIX standard</span>
-            <h2>Considered work.<br /><em>Careful delivery.</em></h2>
+      <section className="fvx-home-gallery">
+        <div className="fvx-section-container">
+          <div className="fvx-section-head-row">
+            <SectionHeading eyebrow="Selected gallery" title="A few frames. A thousand feelings." subtitle="Explore the visual direction across weddings, pre-weddings, engagements and celebrations." />
+            <Link to="/work" className="fvx-round-link">View full gallery <ArrowUpRight size={16} /></Link>
           </div>
-          <div className="fvx-home-trust-list">
-            <p><Check size={17} /> A plan built around your real event schedule</p>
-            <p><Check size={17} /> Photography and films with a consistent visual approach</p>
-            <p><Check size={17} /> Clear deliverables and timelines in your written quote</p>
-            <p><Check size={17} /> Private client delivery and permission-led public publishing</p>
-            <Link to="/packages" className="fvx-link-button fvx-link-button-outline">Explore coverage options <ArrowUpRight size={16} /></Link>
+          <div className="fvx-home-gallery-grid">
+            {displayFrames.slice(0, 5).map((frame, index) => (
+              <button key={frame.id} type="button" onClick={() => openFrame(frame)}
+                className={'fvx-home-gallery-tile fvx-home-gallery-tile-' + (index + 1)}
+                aria-label={'Open preview frame: ' + frame.alt}>
+                <img src={frame.src} alt={frame.alt} loading="lazy" />
+                <span className="fvx-gallery-number">0{index + 1}</span>
+                <span className="fvx-gallery-caption">{frame.category} <ArrowUpRight size={15} /></span>
+              </button>
+            ))}
+          </div>
+          <div className="fvx-preview-disclaimer"><i /> Studio direction preview images are illustrative, not presented as commissioned client work.</div>
+        </div>
+      </section>
+
+      <section className="fvx-home-stories">
+        <div className="fvx-section-container">
+          <div className="fvx-section-head-row">
+            <SectionHeading eyebrow="Wedding journals" title="Stories, told one chapter at a time." subtitle="Step inside the rituals, the people and the moments between them." />
+            <Link to="/stories" className="fvx-round-link">Explore wedding stories <ArrowUpRight size={16} /></Link>
+          </div>
+          <div className="fvx-home-story-grid">
+            {displayStories.map((story) => <StoryCard key={story.slug} story={story} aspect="landscape" />)}
+          </div>
+          <div className="fvx-preview-disclaimer"><i /> Sample stories show the storytelling format. Public client stories require recorded permission.</div>
+        </div>
+      </section>
+
+      <section className="fvx-home-experience">
+        <div className="fvx-section-container">
+          <div className="fvx-section-head-row">
+            <SectionHeading eyebrow="The FRAMVIX experience" title="Clear at every step." subtitle="Good work starts with a thoughtful conversation and finishes with a delivery plan you understand." />
+          </div>
+          <div className="fvx-experience-steps">
+            <article><span>01</span><h3>Tell us your plans</h3><p>Share the date, venue, events and what matters most to you.</p></article>
+            <article><span>02</span><h3>Shape the coverage</h3><p>We discuss the team, schedule, deliverables and a clear written quote.</p></article>
+            <article><span>03</span><h3>Be present</h3><p>We work with care, letting real moments unfold without forcing the day.</p></article>
+            <article><span>04</span><h3>Relive it privately</h3><p>Your photographs and films are delivered through a private client experience.</p></article>
           </div>
         </div>
       </section>
 
       <section className="fvx-home-faq">
-        <div className="fvx-home-container fvx-home-faq-grid">
+        <div className="fvx-section-container fvx-home-faq-grid">
           <div className="fvx-home-faq-intro">
-            <span className="fvx-eyebrow"><i /> Before you enquire</span>
+            <span className="fvx-section-eyebrow"><i /> Frequently asked</span>
             <h2>A few things<br /><em>worth knowing.</em></h2>
-            <p>Have a question not covered here? Send us your details and we will take it from there.</p>
-            <Link to="/contact" className="fvx-underlined-link">Ask the studio <ArrowUpRight size={15} /></Link>
+            <p>Have another question? Tell us what you are planning and we will help you work through it.</p>
+            <Link to="/contact" className="fvx-round-link">Ask the studio <ArrowUpRight size={16} /></Link>
           </div>
-          <div className="fvx-home-faq-list">
+          <div className="fvx-faq-list">
             {questions.map((item, index) => (
-              <details key={item.q} className="fvx-faq-item" open={index === 0}>
-                <summary><span>{item.q}</span><b aria-hidden="true">+</b></summary>
-                <p>{item.a}</p>
+              <details key={item.question} className="fvx-faq-item" open={index === 0}>
+                <summary><span>{item.question}</span><b aria-hidden="true">+</b></summary>
+                <p>{item.answer}</p>
               </details>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="fvx-home-words">
-        <div className="fvx-home-container">
-          <span className="fvx-eyebrow"><i /> A note on trust</span>
-          <h2>Real voices.<br /><em>Never invented.</em></h2>
-          <p>We only publish client words with permission. As approved testimonials are collected, this space will become a home for their own stories—not marketing scripts.</p>
-          <Link to="/contact" className="fvx-text-link">Start a conversation <span>↗</span></Link>
-        </div>
-      </section>
-
-      <BookingCTA
-        headline="Let's make something worth coming back to."
-        description="Tell us the date, the place and the moments you want to keep. We will help you shape the right coverage."
-        ctaLabel="Enquire about your date"
-      />
+      <BookingCTA headline="Your story deserves to be remembered beautifully."
+        description="Tell us what you are celebrating. We will help you plan photography and films around the moments that matter." />
+      <Lightbox items={displayFrames} currentIndex={lightboxIndex} onClose={() => setLightboxIndex(null)}
+        onNavigate={(next) => setLightboxIndex(next)} />
       <VideoModal film={activeFilm} onClose={() => setActiveFilm(null)} />
     </>
   );

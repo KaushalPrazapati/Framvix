@@ -1,48 +1,47 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Camera, Clapperboard, Heart, Images, Users } from 'lucide-react';
+import { ArrowUpRight, Camera, Clapperboard, Heart, Users, Sparkles } from 'lucide-react';
 import { SEO } from '@/components/SEO';
+import { PublicPageHero } from '@/components/PublicPageHero';
 import { BookingCTA } from '@/components/BookingCTA';
 import { Reveal } from '@/components/Reveal';
 
 const services = [
-  { icon: Camera, no: '01', title: 'Wedding photography', image: '/media/placeholders/bridal-portrait.jpg', summary: 'A complete still-image record of your celebration—from portraits and rituals to the people who make the day.', details: ['Couple and family portraits', 'Ceremony and candid coverage', 'Details, rituals and celebrations', 'Curated edited photographs'] },
-  { icon: Clapperboard, no: '02', title: 'Wedding cinematography', image: '/media/placeholders/wedding-varmala.jpg', summary: 'A film-led approach that preserves movement, real sound and the atmosphere of the day.', details: ['Wedding highlight film', 'Ceremony and event coverage', 'Natural audio moments', 'Short-form social edits by request'] },
-  { icon: Heart, no: '03', title: 'Pre-wedding stories', image: '/media/placeholders/prewedding-river.jpg', summary: 'A relaxed session planned around a location, a visual mood and the way you are together.', details: ['Concept and location discussion', 'Couple portraits', 'Photo or film-led sessions', 'Travel planning where required'] },
-  { icon: Users, no: '04', title: 'Engagement & family events', image: '/media/placeholders/engagement-hands.jpg', summary: 'The first celebrations, family gatherings and meaningful moments before the wedding day.', details: ['Engagement and ring ceremony', 'Family portraits', 'Candid event coverage', 'Photography and film options'] },
-  { icon: Images, no: '05', title: 'Mehndi, haldi & celebrations', image: '/media/placeholders/mehndi-artistry.jpg', summary: 'Colour, craft, traditions and the energy of the celebrations around the wedding.', details: ['Mehndi and haldi coverage', 'Sangeet and reception', 'Detail-led documentary frames', 'Multi-event schedules'] },
+  { id: 'wedding-photography', no: '01', label: 'MOMENTS', title: 'Wedding Photography', description: 'Candid expressions, family portraits, sacred rituals and the quiet details that become part of your family story.', image: '/media/placeholders/bridal-portrait.jpg', icon: Camera, items: ['Candid and documentary coverage', 'Couple and family portraits', 'Ceremony and ritual photographs', 'Curated edited image delivery'] },
+  { id: 'pre-wedding', no: '02', label: 'ROMANCE', title: 'Pre-Wedding Shoots', description: 'A relaxed visual story made around your chemistry, a place you love and a little room to be yourselves.', image: '/media/placeholders/prewedding-river.jpg', icon: Heart, items: ['Concept and mood discussion', 'Location and schedule planning', 'Couple photography', 'Photo or film-led sessions'] },
+  { id: 'candid-events', no: '03', label: 'CELEBRATIONS', title: 'Engagement & Wedding Events', description: 'The celebrations before and after the wedding day, captured with the same care as the main ceremony.', image: '/media/placeholders/celebration-sangeet.jpg', icon: Users, items: ['Engagement and ring ceremony', 'Mehndi and haldi', 'Sangeet and reception', 'Family and celebration coverage'] },
+  { id: 'cinematography', no: '04', label: 'MOTION', title: 'Wedding Cinematography', description: 'A cinematic record of your day, built around real sound, movement and the atmosphere of the celebration.', image: '/media/placeholders/wedding-varmala.jpg', icon: Clapperboard, items: ['Wedding highlight films', 'Ceremony and event films', 'Natural audio moments', 'Short-form edits by request'] },
+  { id: 'special-events', no: '05', label: 'EVERY CHAPTER', title: 'Special Events & Celebrations', description: 'Meaningful gatherings beyond the wedding—documented with a thoughtful, people-first approach.', image: '/media/placeholders/engagement-hands.jpg', icon: Sparkles, items: ['Anniversaries and family events', 'Birthday and milestone celebrations', 'Portrait sessions', 'Custom coverage discussions'] },
 ];
 
 export function ServicesPage() {
   return (
     <>
-      <SEO title="Wedding Photography & Cinematography Services | FRAMVIX Studio" description="Explore FRAMVIX Studio wedding photography, cinematography, pre-wedding and celebration coverage from Patna, Bihar." path="/services" />
-      <section className="fvx-editorial-page">
-        <div className="fvx-editorial-page-head">
-          <span className="fvx-eyebrow"><i /> What we do</span>
-          <h1>Coverage with<br /><em>a point of view.</em></h1>
-          <p>Photography and cinema for weddings and the celebrations around them. Choose one discipline or bring the full story together.</p>
-          <div className="fvx-editorial-page-meta"><span>STILLS</span><b>·</b><span>MOTION</span><b>·</b><span>STORY</span></div>
-        </div>
-        <div className="fvx-service-list">
-          {services.map((service) => {
-            const Icon = service.icon;
-            return (
-              <Reveal key={service.no} className="fvx-service-row">
-                <div className="fvx-service-image"><img src={service.image} alt={`${service.title} studio preview`} loading="lazy" /><span>0{service.no.replace(/^0/, '')} / PREVIEW</span></div>
-                <div className="fvx-service-copy">
-                  <div className="fvx-service-index"><Icon size={17} /><span>{service.no}</span></div>
-                  <h2>{service.title}</h2>
-                  <p>{service.summary}</p>
-                  <ul>{service.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>
-                  <Link to={`/contact?brief=${encodeURIComponent(`I would like to enquire about ${service.title.toLowerCase()}.`)}`} className="fvx-underlined-link">Enquire about this service <ArrowUpRight size={15} /></Link>
+      <SEO title="Wedding Photography & Cinematography Services | FRAMVIX Studio" description="Explore FRAMVIX Studio wedding photography, cinematography, pre-wedding, engagement and celebration coverage from Patna, Bihar." path="/services" />
+      <section className="fvx-public-page-wrap">
+        <div className="fvx-section-container">
+          <PublicPageHero eyebrow="What we offer" title="Your moments," accent="beautifully told." description="From heartfelt wedding moments to cinematic celebrations, explore the photography and films FRAMVIX can shape around your story." imageSrc="/media/placeholders/wedding-varmala.jpg" imageAlt="Wedding cinematography visual direction preview" imageLabel="Wedding stories in motion" meta="Photography · Cinematography · Celebrations" />
+          <div className="fvx-service-intro-row"><span>THE FRAMVIX SERVICE COLLECTION</span><p>Choose one discipline or bring your full celebration together. Every proposal is discussed around your event schedule and priorities.</p></div>
+          <div className="fvx-service-catalogue">
+            {services.map((service) => {
+              const Icon = service.icon;
+              return <Reveal key={service.id} className="fvx-service-feature" id={service.id}>
+                <div className="fvx-service-feature-image">
+                  <img src={service.image} alt={service.title + ' visual direction preview'} loading="lazy" />
+                  <span>{service.no} / {service.label}</span>
                 </div>
-              </Reveal>
-            );
-          })}
+                <div className="fvx-service-feature-copy">
+                  <div className="fvx-service-feature-icon"><Icon size={20} /></div>
+                  <h2>{service.title}</h2><p>{service.description}</p>
+                  <ul>{service.items.map((item) => <li key={item}>{item}</li>)}</ul>
+                  <Link to={'/contact?brief=' + encodeURIComponent('I would like to enquire about ' + service.title + '. Please share availability and coverage details.')} className="fvx-round-link">Enquire about this service <ArrowUpRight size={15} /></Link>
+                </div>
+              </Reveal>;
+            })}
+          </div>
+          <div className="fvx-preview-disclaimer"><i /> Images on this page are studio direction previews. Client assignments are published only with permission.</div>
         </div>
-        <div className="fvx-preview-disclaimer">Photography shown on this page is studio direction preview imagery. Public portfolio selections will be replaced with client-approved FRAMVIX work.</div>
       </section>
-      <BookingCTA headline="Tell us what you are planning." description="Share your dates, venue and the events you would like covered. We will help shape a clear proposal." ctaLabel="Start an enquiry" />
+      <BookingCTA headline="Let's find the right coverage for your day." description="Share your date, venue and event schedule. We will help shape a considered photography and film plan." />
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Heart } from 'lucide-react';
 import { Reveal } from './Reveal';
 
 interface BookingCTAProps {
@@ -9,19 +9,20 @@ interface BookingCTAProps {
 }
 
 export function BookingCTA({
-  headline = 'Your story could be our next favourite.',
-  description = "Planning a wedding or celebration? Let's create something timeless together.",
-  ctaLabel = 'Tell us about your event',
+  headline = 'Let’s make something worth remembering.',
+  description = 'Tell us the date, the place and the moments you want to keep. We will help shape the right coverage.',
+  ctaLabel = 'Enquire about your date',
 }: BookingCTAProps) {
   return (
     <section className="fvx-booking-cta">
-      <Reveal className="fvx-booking-cta-inner">
-        <span className="fvx-eyebrow"><i /> The next chapter starts here</span>
+      <Reveal className="fvx-booking-cta-panel">
+        <div className="fvx-booking-cta-icon"><Heart size={18} /></div>
+        <span className="fvx-page-eyebrow"><i /> The next chapter starts here</span>
         <h2>{headline}</h2>
         <p>{description}</p>
         <div className="fvx-booking-cta-actions">
-          <Link to="/contact" className="fvx-link-button fvx-link-button-dark">{ctaLabel} <ArrowUpRight size={16} /></Link>
-          <Link to="/packages" className="fvx-text-link">Explore coverage options <span>↗</span></Link>
+          <Link to="/contact" className="fvx-pill-button fvx-pill-button-solid">{ctaLabel} <ArrowUpRight size={16} /></Link>
+          <Link to="/packages" className="fvx-pill-button fvx-pill-button-glass">Explore coverage options</Link>
         </div>
       </Reveal>
     </section>

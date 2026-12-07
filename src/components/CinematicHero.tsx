@@ -5,55 +5,40 @@ import { siteConfig } from '@/data/siteConfig';
 
 export function CinematicHero() {
   const reduceMotion = useReducedMotion();
-
   return (
-    <section aria-label="FRAMVIX Studio introduction" className="fvx-home-hero">
-      <div className="fvx-home-hero-inner">
-        <motion.div
-          className="fvx-home-hero-copy"
-          initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <span className="fvx-eyebrow"><i /> Wedding photography &amp; cinema</span>
-          <p className="fvx-home-edition">THE ART OF REMEMBRANCE <span>—</span> {siteConfig.locationShort}</p>
-          <h1>For the moments<br />that <em>stay.</em></h1>
-          <p className="fvx-home-hero-description">
-            Honest photographs. Thoughtful films. A considered record of the people, rituals and small in-between moments that make a celebration yours.
-          </p>
-          <div className="fvx-home-hero-actions">
-            <Link to="/work" className="fvx-link-button fvx-link-button-dark">Explore our work <ArrowUpRight size={16} /></Link>
-            <Link to="/contact" className="fvx-text-link">Plan your celebration <span>↗</span></Link>
+    <section className="fvx-home-hero" aria-label="FRAMVIX Studio introduction">
+      <div className="fvx-home-hero-wrap">
+        <div className="fvx-home-hero-photo">
+          <img src="/media/placeholders/hero-wedding.jpg"
+            alt="Wedding photography visual direction preview for FRAMVIX Studio" fetchPriority="high" />
+          <div className="fvx-home-hero-shade" aria-hidden="true" />
+          <div className="fvx-home-hero-topline">
+            <span>FRAMVIX STUDIO <i /> {siteConfig.locationShort}</span>
+            <span>WEDDING PHOTOGRAPHY · CINEMATOGRAPHY</span>
           </div>
-          <div className="fvx-home-hero-foot">
-            <span>01 / 04</span>
-            <span>Patna, Bihar · Available across India</span>
+          <motion.div className="fvx-home-hero-copy"
+            initial={reduceMotion ? false : { opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
+            <span className="fvx-hero-pill"><i /> A visual story, made personal</span>
+            <h1>Every love story<br />deserves to be<br /><em>remembered.</em></h1>
+            <p>Honest photographs and cinematic films for the moments, people and traditions that make your celebration yours.</p>
+            <div className="fvx-home-hero-actions">
+              <Link to="/work" className="fvx-pill-button fvx-pill-button-solid">Explore the gallery <ArrowUpRight size={16} /></Link>
+              <Link to="/contact" className="fvx-hero-secondary">Plan your celebration <span>↗</span></Link>
+            </div>
+          </motion.div>
+          <div className="fvx-home-hero-bottomline">
+            <span>01 / THE BEGINNING</span>
+            <span>BASED IN PATNA · AVAILABLE ACROSS INDIA</span>
           </div>
-        </motion.div>
-
-        <motion.div
-          className="fvx-home-hero-visual"
-          initial={reduceMotion ? false : { opacity: 0, scale: 0.975, y: 12 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <img
-            src="/media/placeholders/hero-wedding.jpg"
-            alt="Editorial wedding photography preview showing a couple in a candlelit heritage setting"
-            fetchPriority="high"
-          />
-          <div className="fvx-home-hero-image-shade" aria-hidden="true" />
-          <div className="fvx-home-hero-image-top"><span>FRAMVIX / STUDIO</span><span>VISUAL DIRECTION PREVIEW</span></div>
-          <div className="fvx-home-hero-image-bottom">
-            <span>Every frame holds a story.</span>
-            <span>01 — 04</span>
-          </div>
-          <div className="fvx-home-hero-stamp" aria-label="Studio preview">
-            <span>THE</span><strong>F</strong><span>STUDIO</span>
-          </div>
-        </motion.div>
+          <div className="fvx-home-hero-side-note"><span>STILLS</span><b>·</b><span>MOTION</span><b>·</b><span>MEMORIES</span></div>
+        </div>
+        <div className="fvx-home-hero-caption">
+          <span>THE ART OF KEEPING WHAT MATTERS</span>
+          <a href="#home-films">Discover FRAMVIX <ArrowDown size={14} /></a>
+        </div>
       </div>
-      <a className="fvx-home-scroll" href="#studio-note" aria-label="Scroll to the studio introduction"><span>Scroll to discover</span><ArrowDown size={14} /></a>
     </section>
   );
 }

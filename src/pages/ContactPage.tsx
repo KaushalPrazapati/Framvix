@@ -56,7 +56,7 @@ const initialForm: InquiryFormState = {
 
 export function ContactPage() {
   const [searchParams] = useSearchParams();
-  const contactFrame = portfolioFrames.find((frame) => !frame.isPlaceholder && !frame.src.includes('/media/placeholders/'));
+  const contactFrame = portfolioFrames.find((frame) => !frame.isPlaceholder && !frame.src.includes('/media/placeholders/')) ?? portfolioFrames[0];
 
   const [form, setForm] = useState<InquiryFormState>(() => ({
     ...initialForm,
