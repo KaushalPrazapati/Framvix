@@ -1,17 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Activity,
-  Calendar,
-  ClipboardCheck,
+  ArrowRight,
+  ArrowUpRight,
+  CalendarCheck2,
+  CalendarDays,
+  Camera,
+  CheckCircle2,
+  Clock3,
+  FolderKanban,
   Images,
   Inbox,
   Package,
+  Plus,
+  Sparkles,
   Users,
 } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/contexts/AuthContext';
 import type { ActivityLogRow } from '@/types/platform';
 
 interface DashboardStats {
@@ -24,67 +33,126 @@ interface DashboardStats {
   pendingDeliveries: number;
 }
 
+interface UpcomingBooking {
+  id: string;
+  client_name: string;
+  event_type: string;
+  event_date: string;
+  location: string;
+  status: string;
+  delivery_status: string;
+}
+
+const emptyStats: DashboardStats = {
+  totalBookings: 0,
+  newInquiries: 0,
+  confirmedEvents: 0,
+  upcomingWeddings: 0,
+  totalClients: 0,
+  activeGalleries: 0,
+  pendingDeliveries: 0,
+};
+
+function localDateIso(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function formatEventDate(value: string) {
+  const date = new Date(`${value}T12:00:00`);
+  return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
 export function AdminDashboardPage() {
-  const [stats, setStats] = useState<DashboardStats>({
-    totalBookings: 0,
-    newInquiries: 0,
-    confirmedEvents: 0,
-    upcomingWeddings: 0,
-    totalClients: 0,
-    activeGalleries: 0,
-    pendingDeliveries: 0,
-  });
+  const { profile, role } = useAuth();
+  const [stats, setStats] = useState<DashboardStats>(emptyStats);
   const [activities, setActivities] = useState<ActivityLogRow[]>([]);
+  const [upcomingBookings, setUpcomingBookings] = useState<UpcomingBooking[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
-    if (!supabase) {
-      setLoading(false);
-      return;
-    }
+    let active = true;
 
-    const todayIso = new Date().toISOString().slice(0, 10);
+    const loadDashboard = async () => {
+      if (!supabase) {
+        setLoadError('The studio database is not configured in this environment.');
+        setLoading(false);
+        return;
+      }
 
-    Promise.all([
-      supabase.from('bookings').select('id, status, event_type, event_date, delivery_status, archived_at'),
-      supabase.from('inquiries').select('id, status'),
-      supabase.from('clients').select('id', { count: 'exact', head: true }),
-      supabase.from('albums').select('id, is_published, delivery_status'),
-      supabase.from('activity_logs').select('*').order('created_at', { ascending: false }).limit(12),
-    ]).then(([bRes, iRes, cRes, aRes, actRes]) => {
-      const bookings = bRes.data ?? [];
-      const inquiries = iRes.data ?? [];
-      const albums = aRes.data ?? [];
+      const todayIso = localDateIso(new Date());
+      const [bookingsRes, inquiriesRes, clientsRes, albumsRes, activityRes] = await Promise.all([
+        supabase.from('bookings').select('id, client_name, status, event_type, event_date, location, delivery_status, archived_at').order('event_date', { ascending: true }),
+        supabase.from('inquiries').select('id, status'),
+        supabase.from('clients').select('id', { count: 'exact', head: true }),
+        supabase.from('albums').select('id, is_published, delivery_status'),
+        supabase.from('activity_logs').select('*').order('created_at', { ascending: false }).limit(8),
+      ]);
+
+      if (!active) return;
+
+      const errors = [bookingsRes.error, inquiriesRes.error, clientsRes.error, albumsRes.error, activityRes.error].filter(Boolean);
+      if (errors.length) setLoadError(errors.map((error) => error?.message).join(' · '));
+
+      const bookings = bookingsRes.data ?? [];
+      const inquiries = inquiriesRes.data ?? [];
+      const albums = albumsRes.data ?? [];
 
       setStats({
-        totalBookings: bookings.filter((b) => !b.archived_at).length,
-        newInquiries: inquiries.filter((i) => i.status === 'NEW').length,
-        confirmedEvents: bookings.filter((b) => b.status === 'CONFIRMED').length,
-        upcomingWeddings: bookings.filter(
-          (b) =>
-            b.event_date >= todayIso &&
-            b.status !== 'CANCELLED' &&
-            b.event_type.toLowerCase().includes('wedding')
+        totalBookings: bookings.filter((booking) => !booking.archived_at).length,
+        newInquiries: inquiries.filter((inquiry) => inquiry.status === 'NEW').length,
+        confirmedEvents: bookings.filter((booking) => booking.status === 'CONFIRMED' && !booking.archived_at).length,
+        upcomingWeddings: bookings.filter((booking) =>
+          booking.event_date >= todayIso &&
+          booking.status !== 'CANCELLED' &&
+          !booking.archived_at &&
+          booking.event_type.toLowerCase().includes('wedding')
         ).length,
-        totalClients: cRes.count ?? 0,
-        activeGalleries: albums.filter((a) => a.is_published).length,
-        pendingDeliveries: albums.filter((a) => a.delivery_status !== 'DELIVERED').length,
+        totalClients: clientsRes.count ?? 0,
+        activeGalleries: albums.filter((album) => album.is_published).length,
+        pendingDeliveries: albums.filter((album) => album.delivery_status !== 'DELIVERED').length,
       });
 
-      setActivities((actRes.data as ActivityLogRow[]) ?? []);
+      setUpcomingBookings(
+        bookings
+          .filter((booking) => booking.event_date >= todayIso && booking.status !== 'CANCELLED' && !booking.archived_at)
+          .slice(0, 5)
+          .map((booking) => ({
+            id: booking.id,
+            client_name: booking.client_name,
+            event_type: booking.event_type,
+            event_date: booking.event_date,
+            location: booking.location,
+            status: booking.status,
+            delivery_status: booking.delivery_status,
+          }))
+      );
+      setActivities((activityRes.data as ActivityLogRow[]) ?? []);
       setLoading(false);
-    });
+    };
+
+    void loadDashboard();
+    return () => { active = false; };
   }, []);
 
+  const firstName = profile?.full_name?.trim().split(/\s+/)[0] || 'there';
+  const todayLabel = useMemo(
+    () => new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+    []
+  );
+
   const statCards = [
-    { label: 'Total Bookings', value: stats.totalBookings, icon: ClipboardCheck, to: '/admin/bookings' },
-    { label: 'New Inquiries', value: stats.newInquiries, icon: Inbox, to: '/admin/bookings' },
-    { label: 'Confirmed Events', value: stats.confirmedEvents, icon: Calendar, to: '/admin/calendar' },
-    { label: 'Upcoming Weddings', value: stats.upcomingWeddings, icon: Calendar, to: '/admin/calendar' },
-    { label: 'Total Clients', value: stats.totalClients, icon: Users, to: '/admin/clients' },
-    { label: 'Active Galleries', value: stats.activeGalleries, icon: Images, to: '/admin/galleries' },
-    { label: 'Pending Deliveries', value: stats.pendingDeliveries, icon: Package, to: '/admin/deliveries' },
-  ];
+    { label: 'Total bookings', value: stats.totalBookings, note: 'Active studio records', icon: CalendarCheck2, to: '/admin/bookings', tone: 'copper' },
+    { label: 'New inquiries', value: stats.newInquiries, note: 'Waiting for a response', icon: Inbox, to: '/admin/bookings', tone: 'violet' },
+    { label: 'Confirmed events', value: stats.confirmedEvents, note: 'Booked celebrations', icon: CheckCircle2, to: '/admin/calendar', tone: 'green' },
+    { label: 'Upcoming weddings', value: stats.upcomingWeddings, note: 'Future wedding dates', icon: CalendarDays, to: '/admin/calendar', tone: 'copper' },
+    { label: 'Total clients', value: stats.totalClients, note: 'Client relationships', icon: Users, to: '/admin/clients', tone: 'blue' },
+    { label: 'Active galleries', value: stats.activeGalleries, note: 'Published client albums', icon: Images, to: '/admin/galleries', tone: 'violet' },
+    { label: 'Pending deliveries', value: stats.pendingDeliveries, note: 'Albums not yet delivered', icon: Package, to: '/admin/deliveries', tone: 'green' },
+  ] as const;
 
   return (
     <>
@@ -95,72 +163,195 @@ export function AdminDashboardPage() {
       />
 
       <AdminLayout>
-        <div className="border-b border-hairline pb-6">
-          <span className="text-[11px] uppercase tracking-widest2 text-copper">
-            Live Database Overview
-          </span>
-          <h1 className="mt-2 font-serif text-4xl font-light text-ivory">Studio Dashboard.</h1>
-        </div>
-
-        {loading ? (
-          <p className="py-12 text-xs uppercase tracking-widest2 text-muted">
-            Loading Live Studio Metrics...
-          </p>
-        ) : (
-          <div className="mt-8 space-y-10">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {statCards.map((card) => {
-                const Icon = card.icon;
-                return (
-                  <Link
-                    key={card.label}
-                    to={card.to}
-                    className="fvx-surface rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#d6a36d]/35"
-                  >
-                    <Icon className="h-4 w-4 text-copper" />
-                    <p className="mt-4 text-[11px] uppercase tracking-editorial text-muted">
-                      {card.label}
-                    </p>
-                    <p className="mt-1 font-serif text-4xl font-light text-ivory">{card.value}</p>
-                  </Link>
-                );
-              })}
-            </div>
-
-            <div className="fvx-surface p-6 sm:p-7">
-              <div className="flex items-center gap-2 text-xs uppercase tracking-widest2 text-copper">
-                <Activity className="h-4 w-4" />
-                <span>Recent Studio Activities</span>
-              </div>
-
-              {activities.length === 0 ? (
-                <p className="mt-4 text-sm text-muted">
-                  No activity logs recorded yet. Actions in Bookings, Clients, Galleries, and
-                  Privacy queues will appear here automatically.
-                </p>
-              ) : (
-                <ul className="mt-5 divide-y divide-hairline">
-                  {activities.map((act) => (
-                    <li
-                      key={act.id}
-                      className="flex flex-col justify-between gap-2 py-3 text-xs sm:flex-row sm:items-center"
-                    >
-                      <div>
-                        <span className="mr-2 uppercase tracking-editorial text-copper">
-                          {act.action}
-                        </span>
-                        <span className="text-ivory">{act.summary}</span>
-                      </div>
-                      <span className="text-muted">
-                        {new Date(act.created_at).toLocaleString()}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+        <section className="fvx-dashboard-hero">
+          <div className="fvx-dashboard-hero-content">
+            <span className="fvx-kicker">Your studio, in focus</span>
+            <h1>Good to see you, <em>{firstName}.</em></h1>
+            <p>Keep every production moving. Your bookings, clients and wedding stories are all connected here.</p>
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              <Link to="/admin/bookings" className="fvx-button-primary">
+                <Plus className="h-4 w-4" /> New booking
+              </Link>
+              <Link to="/admin/projects" className="fvx-dashboard-hero-secondary">
+                Explore projects <ArrowUpRight className="h-4 w-4" />
+              </Link>
             </div>
           </div>
-        )}
+          <div className="fvx-dashboard-hero-art" aria-hidden="true">
+            <div className="fvx-dashboard-orbit fvx-dashboard-orbit-one" />
+            <div className="fvx-dashboard-orbit fvx-dashboard-orbit-two" />
+            <div className="fvx-dashboard-emblem">
+              <Camera className="h-8 w-8" strokeWidth={1.15} />
+              <span>F</span>
+            </div>
+            <span className="fvx-dashboard-art-label">FRAMVIX / STUDIO</span>
+            <span className="fvx-dashboard-art-caption">Stories worth reliving.</span>
+          </div>
+          <div className="fvx-dashboard-date">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-[#e9bc8e]">
+              <CalendarDays className="h-4 w-4" />
+            </span>
+            <span>
+              <span className="block text-[9px] font-bold uppercase tracking-[0.2em] text-white/38">Today</span>
+              <span className="mt-1 block text-[11px] font-semibold text-white/78">{todayLabel}</span>
+            </span>
+          </div>
+        </section>
+
+        <section className="mt-8 sm:mt-10">
+          <div className="fvx-dashboard-section-head">
+            <div>
+              <span className="fvx-kicker">Studio pulse</span>
+              <h2>At a glance<span>.</span></h2>
+            </div>
+            <span className="fvx-dashboard-section-meta">{loading ? 'Updating metrics…' : 'Live database overview'}</span>
+          </div>
+
+          {loadError && (
+            <div role="status" className="mt-4 rounded-xl border border-amber-300/20 bg-amber-300/[0.05] px-4 py-3 text-xs text-amber-100/80">
+              Some dashboard information could not be loaded: {loadError}
+            </div>
+          )}
+
+          <div className="fvx-dashboard-stats mt-5">
+            {statCards.map((card, index) => {
+              const Icon = card.icon;
+              return (
+                <Link key={card.label} to={card.to} className={`fvx-dashboard-stat fvx-tone-${card.tone}`} style={{ animationDelay: `${index * 45}ms` }}>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="fvx-dashboard-stat-icon"><Icon className="h-[18px] w-[18px]" strokeWidth={1.7} /></span>
+                    <ArrowUpRight className="mt-1 h-3.5 w-3.5 text-white/25 transition group-hover:text-[#e9bc8e]" />
+                  </div>
+                  <p className="mt-4 text-[10px] font-bold uppercase tracking-[0.16em] text-white/48">{card.label}</p>
+                  <div className="mt-1 flex items-end justify-between gap-2">
+                    <span className="font-serif text-[2.55rem] font-medium leading-none tracking-tight text-[#f5f0e8]">{loading ? '—' : card.value}</span>
+                    <span className="pb-1 text-[9px] text-white/30">{card.note}</span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="mt-9 grid grid-cols-1 gap-5 xl:grid-cols-[1.08fr_.92fr]">
+          <div className="fvx-dashboard-panel">
+            <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-4 sm:px-6">
+              <div className="flex items-center gap-3">
+                <span className="fvx-dashboard-panel-icon"><Clock3 className="h-4 w-4" /></span>
+                <div>
+                  <h2 className="text-[13px] font-semibold text-white/90">Coming up next</h2>
+                  <p className="mt-0.5 text-[10px] text-white/38">Your next scheduled events</p>
+                </div>
+              </div>
+              <Link to="/admin/calendar" className="fvx-dashboard-text-link">Calendar <ArrowRight className="h-3.5 w-3.5" /></Link>
+            </div>
+            {loading ? (
+              <div className="space-y-3 p-5 sm:p-6">
+                {[1,2,3].map((item) => <div key={item} className="h-[58px] animate-pulse rounded-xl bg-white/[0.035]" />)}
+              </div>
+            ) : upcomingBookings.length === 0 ? (
+              <div className="fvx-dashboard-empty">
+                <span className="fvx-dashboard-empty-icon"><CalendarDays className="h-5 w-5" /></span>
+                <h3>No upcoming events yet</h3>
+                <p>When a booking is added, the next event will appear here.</p>
+                <Link to="/admin/bookings" className="fvx-dashboard-text-link mt-3">Add a booking <ArrowRight className="h-3.5 w-3.5" /></Link>
+              </div>
+            ) : (
+              <div className="divide-y divide-white/[0.06] px-5 sm:px-6">
+                {upcomingBookings.map((booking) => (
+                  <div key={booking.id} className="flex items-center gap-3 py-4">
+                    <div className="fvx-dashboard-event-date">
+                      <span>{new Date(`${booking.event_date}T12:00:00`).toLocaleDateString('en-IN', { day: '2-digit' })}</span>
+                      <small>{new Date(`${booking.event_date}T12:00:00`).toLocaleDateString('en-IN', { month: 'short' })}</small>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[12px] font-semibold text-white/88">{booking.client_name}</p>
+                      <p className="mt-1 truncate text-[10px] text-white/42">{booking.event_type} {booking.location ? `· ${booking.location}` : ''}</p>
+                    </div>
+                    <span className="fvx-dashboard-status">{booking.status.replaceAll('_', ' ')}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="fvx-dashboard-panel">
+            <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-4 sm:px-6">
+              <div className="flex items-center gap-3">
+                <span className="fvx-dashboard-panel-icon is-violet"><Activity className="h-4 w-4" /></span>
+                <div>
+                  <h2 className="text-[13px] font-semibold text-white/90">Studio activity</h2>
+                  <p className="mt-0.5 text-[10px] text-white/38">Recent changes across your workspace</p>
+                </div>
+              </div>
+            </div>
+            {loading ? (
+              <div className="space-y-3 p-5 sm:p-6">
+                {[1,2,3].map((item) => <div key={item} className="h-[58px] animate-pulse rounded-xl bg-white/[0.035]" />)}
+              </div>
+            ) : activities.length === 0 ? (
+              <div className="fvx-dashboard-empty">
+                <span className="fvx-dashboard-empty-icon is-violet"><Sparkles className="h-5 w-5" /></span>
+                <h3>Your studio is ready</h3>
+                <p>New bookings, client updates and gallery actions will show up here.</p>
+                <span className="mt-3 inline-flex items-center gap-2 text-[10px] text-white/35"><CheckCircle2 className="h-3.5 w-3.5" /> Activity tracking is connected</span>
+              </div>
+            ) : (
+              <div className="divide-y divide-white/[0.06] px-5 sm:px-6">
+                {activities.map((activity) => (
+                  <div key={activity.id} className="flex items-start gap-3 py-3.5">
+                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#d6a36d]/14 bg-[#d6a36d]/[0.07] text-[#e8b982]">
+                      <Activity className="h-3.5 w-3.5" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[11px] font-semibold text-white/78">{activity.summary}</p>
+                      <p className="mt-1 text-[9px] uppercase tracking-[0.13em] text-white/32">{activity.action.replaceAll('_', ' ')}</p>
+                    </div>
+                    <time className="shrink-0 pt-0.5 text-[9px] text-white/32">
+                      {new Date(activity.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
+                    </time>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="mt-8">
+          <div className="fvx-dashboard-section-head">
+            <div>
+              <span className="fvx-kicker">Move things forward</span>
+              <h2>Quick actions<span>.</span></h2>
+            </div>
+          </div>
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <Link to="/admin/bookings" className="fvx-dashboard-action">
+              <span className="fvx-dashboard-action-icon"><Plus className="h-4 w-4" /></span>
+              <span className="min-w-0 flex-1"><strong>New booking</strong><small>Capture a client enquiry</small></span>
+              <ArrowUpRight className="h-4 w-4 text-white/28" />
+            </Link>
+            <Link to="/admin/clients" className="fvx-dashboard-action">
+              <span className="fvx-dashboard-action-icon is-blue"><Users className="h-4 w-4" /></span>
+              <span className="min-w-0 flex-1"><strong>Add a client</strong><small>Build your client roster</small></span>
+              <ArrowUpRight className="h-4 w-4 text-white/28" />
+            </Link>
+            <Link to="/admin/projects" className="fvx-dashboard-action">
+              <span className="fvx-dashboard-action-icon is-violet"><FolderKanban className="h-4 w-4" /></span>
+              <span className="min-w-0 flex-1"><strong>Create project</strong><small>Start a new production</small></span>
+              <ArrowUpRight className="h-4 w-4 text-white/28" />
+            </Link>
+            <Link to="/admin/media" className="fvx-dashboard-action">
+              <span className="fvx-dashboard-action-icon is-green"><Images className="h-4 w-4" /></span>
+              <span className="min-w-0 flex-1"><strong>Media studio</strong><small>Upload and curate media</small></span>
+              <ArrowUpRight className="h-4 w-4 text-white/28" />
+            </Link>
+          </div>
+        </section>
+
+        <footer className="mt-10 flex flex-col gap-2 border-t border-white/[0.07] pt-5 text-[9px] font-semibold uppercase tracking-[0.16em] text-white/25 sm:flex-row sm:items-center sm:justify-between">
+          <span>FRAMVIX Studio / Operations</span>
+          <span>{role ?? 'Workspace member'} · Private studio workspace</span>
+        </footer>
       </AdminLayout>
     </>
   );
