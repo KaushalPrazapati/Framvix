@@ -1,200 +1,64 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Instagram, MapPin } from 'lucide-react';
+import { ArrowUpRight, Camera, Clapperboard, Heart, MapPin } from 'lucide-react';
 import { SEO } from '@/components/SEO';
+import { PublicPageHero } from '@/components/PublicPageHero';
 import { SectionHeading } from '@/components/SectionHeading';
 import { BookingCTA } from '@/components/BookingCTA';
 import { Reveal } from '@/components/Reveal';
 import { siteConfig } from '@/data/siteConfig';
-import { portfolioFrames } from '@/data/portfolio';
+
+const principles = [
+  { no: '01', icon: Heart, title: 'People before poses', copy: 'We pay attention to the real people and relationships at the centre of a wedding, making space for candid moments as they happen.' },
+  { no: '02', icon: Camera, title: 'A considered eye', copy: 'From portraits to rituals and details, each frame is approached with care for light, composition and the atmosphere of the day.' },
+  { no: '03', icon: Clapperboard, title: 'Stories in motion', copy: 'Our films bring together movement, natural sound and the emotion of a celebration, so the day feels close every time you revisit it.' },
+];
 
 export function AboutPage() {
-  const aboutFrame = portfolioFrames.find((frame) => !frame.isPlaceholder && !frame.src.includes('/media/placeholders/'));
-
   return (
     <>
-      <SEO
-        title="About FRAMVIX Studio — Behind Every Frame"
-        description="Meet FRAMVIX Studio, a wedding photography and cinematography studio based in Patna, Bihar and available across India."
-        path="/about"
-      />
-
-      {/* Editorial Opening */}
-      <section className="bg-void pb-20 pt-32 sm:pb-28 sm:pt-40">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-6">
-              <SectionHeading
-                eyebrow="About FRAMVIX"
-                title="Behind Every Frame, There's a Story."
-              />
-              <Reveal delay={0.1}>
-                <p className="mt-7 text-base leading-relaxed text-ivory/90 sm:text-lg">
-                  FRAMVIX Studio is a creative wedding photography and cinematography practice based
-                  in Patna, Bihar, documenting celebrations across India.
-                </p>
-                <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
-                  We believe wedding imagery should never feel like a performance. Our role is to
-                  observe with sensitivity, guide gently when needed, and craft photographs and
-                  films that stay emotionally true decades from the day they were made.
-                </p>
-                <div className="mt-7 flex flex-wrap items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.025] px-4 py-4 text-xs uppercase tracking-editorial text-muted">
-                  <span className="inline-flex items-center gap-2">
-                    <MapPin className="h-4 w-4 text-copper" />
-                    {siteConfig.locationFull}
-                  </span>
-                </div>
-              </Reveal>
-            </div>
-
-            <div className="lg:col-span-6">
-              <Reveal delay={0.15}>
-                <div className="fvx-about-image-panel relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[radial-gradient(circle_at_50%_35%,rgba(214,163,109,0.16),transparent_55%),linear-gradient(145deg,#19181c,#09090c)]">
-                  <img
-                    src={aboutFrame?.src ?? siteConfig.assets.markDark}
-                    alt={aboutFrame?.alt ?? "FRAMVIX Studio brand mark"}
-                    className={`absolute inset-0 h-full w-full object-cover ${aboutFrame ? '' : 'object-contain p-10'}`}
-                    loading="eager"
-                  />
-                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#08090b]/90 via-[#08090b]/10 to-[#08090b]/10" />
-                  <div aria-hidden="true" className="absolute inset-5 rounded-[1.5rem] border border-white/[0.1]" />
-                  <div className="absolute bottom-8 left-8 right-8 z-10">
-                    <span className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#edc08d]">The FRAMVIX perspective</span>
-                    <p className="mt-2 max-w-sm font-serif text-3xl font-light leading-tight text-white sm:text-4xl">The feeling is in the details.</p>
-                  </div>
-                </div>
-              </Reveal>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Philosophy, Photography & Cinematography */}
-      <section className="border-t border-hairline bg-charcoal/40 py-20 sm:py-28">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-3 lg:gap-12">
-            <Reveal className="fvx-surface h-full p-6 sm:p-8">
-              <span className="fvx-kicker">
-                Creative Philosophy
-              </span>
-              <h2 className="mt-3 font-serif text-3xl font-light text-ivory">
-                Quiet Presence, Honest Light.
-              </h2>
-              <p className="mt-4 text-sm leading-relaxed text-muted">
-                Every family carries its own warmth and chaos. Rather than forcing couples into
-                over-rehearsed templates, we step into the natural flow of your celebration—letting
-                genuine emotion dictate the frame.
-              </p>
+      <SEO title="About FRAMVIX Studio — Our Story & Creative Approach" description="Meet FRAMVIX Studio, a wedding photography and cinematography studio based in Patna, Bihar and available across India." path="/about" />
+      <section className="fvx-public-page-wrap">
+        <div className="fvx-section-container">
+          <PublicPageHero eyebrow="Behind the frames" title="A little about" accent="the people behind the camera." description="FRAMVIX Studio is a Patna-based wedding photography and cinematography practice, built around thoughtful visual direction and the belief that the smallest moments often stay with us the longest." imageSrc="/media/placeholders/studio-bts.jpg" imageAlt="Studio direction preview from the FRAMVIX visual archive" imageLabel="The FRAMVIX perspective" meta="Patna, Bihar · Available across India" />
+          <div className="fvx-founder-panel">
+            <Reveal className="fvx-founder-image">
+              <img src="/media/placeholders/studio-bts.jpg" alt="FRAMVIX Studio behind-the-scenes visual preview" />
+              <span>FRAMVIX / THE STUDIO</span>
             </Reveal>
-
-            <Reveal delay={0.08} className="fvx-surface h-full p-6 sm:p-8">
-              <span className="fvx-kicker">
-                Photography Approach
-              </span>
-              <h2 className="mt-3 font-serif text-3xl font-light text-ivory">
-                Editorial Stillness &amp; Depth.
-              </h2>
-              <p className="mt-4 text-sm leading-relaxed text-muted">
-                Inspired by classic cinema and fine-art print magazines, our photography prioritizes
-                rich skin tones, expressive shadow, and architectural framing—balancing candid
-                documentary work with unhurried portraits.
-              </p>
-            </Reveal>
-
-            <Reveal delay={0.16} className="fvx-surface h-full p-6 sm:p-8">
-              <span className="fvx-kicker">
-                Cinematography Approach
-              </span>
-              <h2 className="mt-3 font-serif text-3xl font-light text-ivory">
-                Films Built Around Atmosphere.
-              </h2>
-              <p className="mt-4 text-sm leading-relaxed text-muted">
-                Our films pair natural ambient sound—laughter, vows, music, footsteps—with deliberate
-                camera movement and timeless color grading so every replay transports you right back
-                into the room.
-              </p>
+            <Reveal className="fvx-founder-copy" delay={0.1}>
+              <span className="fvx-section-eyebrow"><i /> Founder &amp; creative direction</span>
+              <h2>Crafted with intent.<br /><em>Led by a love for stories.</em></h2>
+              <p>Founded by {siteConfig.founderHandle}, FRAMVIX Studio brings a director’s eye for composition and mood to Indian weddings—treating every ceremony, portrait and highlight film as a singular body of visual work.</p>
+              <p>Based in Patna, we are available for weddings and celebrations across India. Every assignment begins with understanding the people, the place and the feeling you want to remember.</p>
+              <div className="fvx-founder-meta"><span><MapPin size={15} /> {siteConfig.locationFull}</span><a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer">@framvix_studio <ArrowUpRight size={13} /></a></div>
+              <Link to="/contact" className="fvx-pill-button fvx-pill-button-solid">Get in touch <ArrowUpRight size={16} /></Link>
             </Reveal>
           </div>
         </div>
       </section>
-
-      {/* Founder & Brand Identity Showcase */}
-      <section className="border-t border-hairline bg-void py-20 sm:py-28">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <Reveal>
-                <div className="fvx-surface p-6 sm:p-10">
-                  <img
-                    src={siteConfig.assets.markDark}
-                    alt="FRAMVIX Studio monogram emblem"
-                    className="mx-auto aspect-square w-full max-w-[300px] rounded-[1.5rem] object-contain"
-                  />
-                </div>
-              </Reveal>
-            </div>
-
-            <div className="lg:col-span-7">
-              <Reveal delay={0.1}>
-                <span className="text-[11px] uppercase tracking-widest2 text-copper">
-                  Founder &amp; Direction
-                </span>
-                <h2 className="mt-3 font-serif text-3xl font-light text-ivory sm:text-4xl">
-                  Crafted With Intent — {siteConfig.founderHandle}
-                </h2>
-                <p className="mt-5 text-sm leading-relaxed text-muted sm:text-base">
-                  Founded by {siteConfig.founderHandle}, FRAMVIX Studio brings a director&apos;s eye
-                  for composition and mood to Indian weddings—treating every ceremony, portrait, and
-                  highlight film as a singular body of visual work.
-                </p>
-
-                <div className="mt-8 grid grid-cols-1 gap-4 border-t border-hairline pt-8 sm:grid-cols-2">
-                  <div>
-                    <h3 className="text-xs font-medium uppercase tracking-editorial text-ivory">
-                      Primary Services
-                    </h3>
-                    <ul className="mt-3 space-y-2 text-sm text-muted">
-                      {siteConfig.services.slice(0, 4).map((service) => (
-                        <li key={service}>{service}</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div>
-                    <h3 className="text-xs font-medium uppercase tracking-editorial text-ivory">
-                      Celebrations Covered
-                    </h3>
-                    <ul className="mt-3 space-y-2 text-sm text-muted">
-                      {siteConfig.services.slice(4).map((service) => (
-                        <li key={service}>{service}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-
-                <div className="mt-9 flex flex-wrap items-center gap-4">
-                  <Link
-                    to="/contact"
-                    className="inline-flex items-center gap-2 border border-copper bg-copper px-6 py-3.5 text-xs font-medium uppercase tracking-editorial text-void transition-colors hover:bg-copper-soft"
-                  >
-                    <span>Get in Touch</span>
-                    <ArrowUpRight className="h-4 w-4" />
-                  </Link>
-                  <a
-                    href={siteConfig.instagramUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 border border-hairline px-6 py-3.5 text-xs uppercase tracking-editorial text-ivory transition-colors hover:border-copper hover:text-copper"
-                  >
-                    <Instagram className="h-4 w-4 text-copper" />
-                    <span>{siteConfig.instagramHandle}</span>
-                  </a>
-                </div>
-              </Reveal>
-            </div>
+      <section className="fvx-about-principles">
+        <div className="fvx-section-container">
+          <SectionHeading eyebrow="The way we see it" title="Thoughtful in every frame." subtitle="A simple creative philosophy guides how we approach photography, cinematography and the experience around it." />
+          <div className="fvx-principle-grid">
+            {principles.map((item) => {
+              const Icon = item.icon;
+              return <Reveal key={item.no} className="fvx-principle-card">
+                <div className="fvx-principle-icon"><Icon size={20} /></div>
+                <span>{item.no}</span><h3>{item.title}</h3><p>{item.copy}</p>
+              </Reveal>;
+            })}
           </div>
         </div>
       </section>
-
-      <BookingCTA />
+      <section className="fvx-about-disciplines">
+        <div className="fvx-section-container">
+          <div className="fvx-about-discipline-grid">
+            <article><span>01 / STILL</span><h2>Photographs<br /><em>to come back to.</em></h2><p>Wedding photography that balances candid moments, portraits, rituals, family and the details that make the celebration personal.</p><Link to="/work">Explore the gallery <ArrowUpRight size={15} /></Link></article>
+            <article><span>02 / MOTION</span><h2>Films that bring<br /><em>the day alive.</em></h2><p>Wedding cinematography shaped around real sound, movement, music and the atmosphere of the people in the room.</p><Link to="/films">Watch the films <ArrowUpRight size={15} /></Link></article>
+          </div>
+        </div>
+      </section>
+      <BookingCTA headline="A good story starts with a conversation." description="Tell us about your celebration, and let’s begin with the details that matter to you." />
     </>
   );
 }

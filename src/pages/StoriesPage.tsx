@@ -33,6 +33,7 @@ export function StoriesPage() {
   }, []);
 
   const publishedStories = weddingStories.filter((story) => !story.isSampleShowcase && !story.coverImage.includes('/media/placeholders/'));
+  const previewStories = weddingStories.filter((story) => story.isSampleShowcase);
 
   const categories = useMemo(() => {
     const unique = Array.from(new Set(publishedStories.map((s) => s.category)));
@@ -64,9 +65,9 @@ export function StoriesPage() {
             title="Every love story"
             accent="has its own frame."
             description="Step inside full celebrations through intimate visual chapters—from quiet beginnings to the final moments on the dance floor."
-            imageSrc={publishedStories[0]?.coverImage}
-            imageAlt={publishedStories[0]?.coverAlt ?? "FRAMVIX Studio wedding journal"}
-            imageLabel="The wedding journals"
+            imageSrc={publishedStories[0]?.coverImage ?? publicStories[0]?.coverUrl ?? previewStories[0]?.coverImage}
+            imageAlt={publishedStories[0]?.coverAlt ?? publicStories[0]?.title ?? previewStories[0]?.coverAlt ?? "FRAMVIX Studio wedding journal"}
+            imageLabel={publishedStories.length || publicStories.length ? "The wedding journals" : "Story format preview"}
             meta="Real celebrations · Told with care"
           />
 
@@ -189,7 +190,22 @@ export function StoriesPage() {
               ))}
             </div>
           )}
-          {!featuredLead && publicStories.length === 0 && !publicStoriesLoading && (
+          {!featuredLead && publicStories.length === 0 && !publicStoriesLoading && previewStories.length > 0 && (
+            <section className="mt-12">
+              <div className="fvx-collection-preview-note">
+                <strong>Wedding story format preview</strong>
+                <span>These editorial examples demonstrate how a celebration can be presented in chapters. They are not real client assignments.</span>
+              </div>
+              <div className="mt-7 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
+                {previewStories.map((story, idx) => (
+                  <Reveal key={story.slug} delay={idx * 0.06}>
+                    <StoryCard story={story} aspect="landscape" className="h-full" />
+                  </Reveal>
+                ))}
+              </div>
+            </section>
+          )}
+          {!featuredLead && publicStories.length === 0 && !publicStoriesLoading && previewStories.length === 0 && (
             <div className="mt-12 fvx-empty-state">
               <div className="max-w-lg">
                 <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#d6a36d]/20 bg-[#d6a36d]/[0.08] text-[#e6b987]"><BookOpen className="h-6 w-6" /></span>

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   Check,
@@ -54,9 +55,13 @@ const initialForm: InquiryFormState = {
 };
 
 export function ContactPage() {
-  const contactFrame = portfolioFrames.find((frame) => !frame.isPlaceholder && !frame.src.includes('/media/placeholders/'));
+  const [searchParams] = useSearchParams();
+  const contactFrame = portfolioFrames.find((frame) => !frame.isPlaceholder && !frame.src.includes('/media/placeholders/')) ?? portfolioFrames[0];
 
-  const [form, setForm] = useState<InquiryFormState>(initialForm);
+  const [form, setForm] = useState<InquiryFormState>(() => ({
+    ...initialForm,
+    message: (searchParams.get('brief') ?? '').slice(0, 1200),
+  }));
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<
     'idle' | 'submitting' | 'delivered' | 'prepared' | 'error'
