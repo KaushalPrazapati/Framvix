@@ -192,6 +192,10 @@ export function AdminGalleriesPage() {
       setFormError('Guardian consent must be confirmed before publishing an album containing minors.');
       return;
     }
+    if (allowWebsitePublication && !permissionNotes.trim()) {
+      setFormError('Add a reference to the signed form, email or WhatsApp evidence before enabling website publication.');
+      return;
+    }
 
     if (albumId && projectClientId) {
       const permissionPayload = {
