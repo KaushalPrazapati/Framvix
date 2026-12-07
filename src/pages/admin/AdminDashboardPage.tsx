@@ -60,11 +60,6 @@ function localDateIso(date: Date) {
   return `${year}-${month}-${day}`;
 }
 
-function formatEventDate(value: string) {
-  const date = new Date(`${value}T12:00:00`);
-  return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-}
-
 export function AdminDashboardPage() {
   const { profile, role } = useAuth();
   const [stats, setStats] = useState<DashboardStats>(emptyStats);
