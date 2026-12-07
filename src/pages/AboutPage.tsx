@@ -22,7 +22,7 @@ export function AboutPage() {
           <PublicPageHero eyebrow="Behind the frames" title="A little about" accent="the people behind the camera." description="FRAMVIX Studio is a Patna-based wedding photography and cinematography practice, built around thoughtful visual direction and the belief that the smallest moments often stay with us the longest." imageSrc="/media/placeholders/studio-bts.jpg" imageAlt="Studio direction preview from the FRAMVIX visual archive" imageLabel="The FRAMVIX perspective" meta="Patna, Bihar · Available across India" />
           <div className="fvx-founder-panel">
             <Reveal className="fvx-founder-image">
-              <img src={siteConfig.assets.markDark} alt="FRAMVIX Studio visual identity" />
+              <img src="/media/placeholders/studio-bts.jpg" alt="FRAMVIX Studio behind-the-scenes visual preview" />
               <span>FRAMVIX / THE STUDIO</span>
             </Reveal>
             <Reveal className="fvx-founder-copy" delay={0.1}>
