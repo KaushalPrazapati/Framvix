@@ -10,6 +10,7 @@ import {
   Images,
   LockKeyhole,
   ShieldCheck,
+  Settings,
   Sparkles,
 } from 'lucide-react';
 import { SEO } from '@/components/SEO';
