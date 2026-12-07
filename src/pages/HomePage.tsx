@@ -4,13 +4,11 @@ import { ArrowRight, ArrowUpRight, Check, Play } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { CinematicHero } from '@/components/CinematicHero';
 import { EditorialImage } from '@/components/EditorialImage';
-import { SectionHeading } from '@/components/SectionHeading';
 import { Reveal } from '@/components/Reveal';
 import { VideoModal } from '@/components/VideoModal';
 import { BookingCTA } from '@/components/BookingCTA';
 import { filmsCatalog } from '@/data/films';
 import { portfolioFrames } from '@/data/portfolio';
-import { siteConfig } from '@/data/siteConfig';
 import type { FilmItem } from '@/types/content';
 
 const offerings = [
