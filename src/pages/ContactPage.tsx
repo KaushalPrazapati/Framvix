@@ -10,7 +10,8 @@ import {
   Send,
 } from 'lucide-react';
 import { SEO } from '@/components/SEO';
-import { SectionHeading } from '@/components/SectionHeading';
+import { PublicPageHero } from '@/components/PublicPageHero';
+import { portfolioFrames } from '@/data/portfolio';
 import { Reveal } from '@/components/Reveal';
 import {
   buildWhatsAppLink,
@@ -53,6 +54,8 @@ const initialForm: InquiryFormState = {
 };
 
 export function ContactPage() {
+  const contactFrame = portfolioFrames.find((frame) => !frame.isPlaceholder && !frame.src.includes('/media/placeholders/'));
+
   const [form, setForm] = useState<InquiryFormState>(initialForm);
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<
@@ -175,15 +178,20 @@ export function ContactPage() {
         path="/contact"
       />
 
-      <section className="bg-void pb-24 pt-32 sm:pb-32 sm:pt-40">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <SectionHeading
+      <section id="page-content" className="bg-void pb-24 sm:pb-32">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+          <PublicPageHero
             eyebrow="Booking Inquiry"
-            title="Let's Make Something Unforgettable."
-            subtitle="Tell us about your celebration, timeline, and location. We respond personally to every inquiry."
+            title="Tell us what"
+            accent="you are celebrating."
+            description="Share the date, place and feeling you have in mind. We will personally review your inquiry and help shape the right photography and film coverage."
+            imageSrc={contactFrame?.src}
+            imageAlt={contactFrame?.alt ?? "FRAMVIX Studio wedding photography"}
+            imageLabel="Let's begin with a conversation"
+            meta="Patna · Available across India"
           />
 
-          <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+          <div id="collection-content" className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
             {/* Left Info Panel */}
             <div className="space-y-8 lg:col-span-5">
               <Reveal>
