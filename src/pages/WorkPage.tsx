@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { SEO } from '@/components/SEO';
 import { Camera, ArrowUpRight } from 'lucide-react';
-import { SectionHeading } from '@/components/SectionHeading';
+import { PublicPageHero } from '@/components/PublicPageHero';
 import { CategoryFilter } from '@/components/CategoryFilter';
 import { GalleryGrid } from '@/components/GalleryGrid';
 import { Lightbox } from '@/components/Lightbox';
@@ -52,15 +52,20 @@ export function WorkPage() {
         path="/work"
       />
 
-      <section className="bg-void pb-20 pt-32 sm:pb-28 sm:pt-40">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <SectionHeading
-            eyebrow="Portfolio"
-            title="Selected Frames."
-            subtitle="A glimpse into the stories we've been fortunate to capture."
+      <section id="page-content" className="bg-void pb-20 sm:pb-28">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+          <PublicPageHero
+            eyebrow="Selected Portfolio"
+            title="Frames with"
+            accent="a feeling."
+            description="A considered collection of weddings, pre-weddings and intimate celebrations—photographed with a documentary eye and an editorial finish."
+            imageSrc={authenticFrames[0]?.src}
+            imageAlt={authenticFrames[0]?.alt ?? "FRAMVIX Studio selected wedding photograph"}
+            imageLabel="A selected frame"
+            meta="Wedding · Pre-wedding · Celebrations"
           />
 
-          <div className="mt-12">
+          <div className="mt-10">
             <CategoryFilter
               categories={portfolioCategories}
               active={activeCategory}
