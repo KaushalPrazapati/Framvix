@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const migration = read('../supabase/migrations/20261207231700_security_hardening.sql');
+const migration = read('../supabase/migrations/20261207175732_security_hardening.sql');
 
 test('ZIP gallery permissions are scoped to the authenticated client', () => {
   const source = read('../supabase/functions/download-album/index.ts');
