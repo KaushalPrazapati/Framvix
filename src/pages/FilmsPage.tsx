@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Film, Play } from 'lucide-react';
 import { SEO } from '@/components/SEO';
-import { SectionHeading } from '@/components/SectionHeading';
+import { PublicPageHero } from '@/components/PublicPageHero';
 import { CategoryFilter } from '@/components/CategoryFilter';
 import { EditorialImage } from '@/components/EditorialImage';
 import { VideoModal } from '@/components/VideoModal';
@@ -29,15 +29,20 @@ export function FilmsPage() {
         path="/films"
       />
 
-      <section className="bg-void pb-24 pt-32 sm:pb-32 sm:pt-40">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <SectionHeading
-            eyebrow="Cinematography"
-            title="Motion That Lets You Live It Again."
-            subtitle="Thoughtfully paced wedding films and visual reels graded in warm darkroom tones."
+      <section id="page-content" className="bg-void pb-24 sm:pb-32">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+          <PublicPageHero
+            eyebrow="FRAMVIX Films"
+            title="A memory in"
+            accent="motion."
+            description="Wedding films shaped around real sound, unhurried moments and the atmosphere of your celebration. Press play and step back into the day."
+            imageSrc={publishedFilms[0]?.poster}
+            imageAlt={publishedFilms[0]?.posterAlt ?? "FRAMVIX Studio cinematic wedding film"}
+            imageLabel="Cinematography"
+            meta="Wedding films · Motion stories"
           />
 
-          <div className="mt-12">
+          <div className="mt-10">
             <CategoryFilter
               categories={filmCategories}
               active={activeCategory}
