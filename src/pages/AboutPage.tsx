@@ -8,6 +8,8 @@ import { siteConfig } from '@/data/siteConfig';
 import { portfolioFrames } from '@/data/portfolio';
 
 export function AboutPage() {
+  const aboutFrame = portfolioFrames.find((frame) => !frame.isPlaceholder && !frame.src.includes('/media/placeholders/'));
+
   return (
     <>
       <SEO
