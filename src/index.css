@@ -1188,3 +1188,96 @@
   .fvx-dashboard-orbit-two { animation:none; }
   .fvx-dashboard-stat,.fvx-dashboard-action,.fvx-dashboard-hero-secondary { transition:none; }
 }
+
+
+/* Shared admin page polish: toolbars, data surfaces, filters and feedback. */
+.fvx-admin-main [class*="overflow-x-auto"] {
+  border:1px solid rgba(255,255,255,.075);
+  border-radius:1.2rem;
+  background:rgba(10,11,14,.58);
+  box-shadow:0 16px 42px rgba(0,0,0,.12);
+  scrollbar-width:thin;
+  scrollbar-color:#514034 transparent;
+}
+.fvx-admin-main [class*="overflow-x-auto"] table {
+  min-width:680px;
+}
+.fvx-admin-main [class*="overflow-x-auto"] thead th:first-child { border-top-left-radius:1rem; }
+.fvx-admin-main [class*="overflow-x-auto"] thead th:last-child { border-top-right-radius:1rem; }
+.fvx-admin-main tbody tr:last-child td { border-bottom:0; }
+.fvx-admin-main tbody td { color:rgba(245,241,235,.68); }
+.fvx-admin-main tbody td p:first-child { color:rgba(255,255,255,.9); }
+.fvx-admin-main [role="alert"],
+.fvx-admin-main [role="status"] {
+  border-radius:.9rem;
+  line-height:1.65;
+}
+.fvx-admin-main fieldset {
+  border-radius:1.25rem;
+  padding:1.2rem;
+}
+.fvx-admin-main fieldset legend {
+  padding:0 .65rem;
+  color:#e6b782;
+  font-size:.62rem;
+  font-weight:800;
+  letter-spacing:.17em;
+  text-transform:uppercase;
+}
+.fvx-admin-main input[type="checkbox"],
+.fvx-admin-main input[type="radio"] {
+  width:1rem;
+  height:1rem;
+  accent-color:#d6a36d;
+}
+.fvx-admin-main input[type="file"] {
+  width:100%;
+  min-height:unset;
+  border:1px dashed rgba(214,163,109,.28);
+  border-radius:1rem;
+  background:rgba(214,163,109,.035);
+  padding:.8rem;
+  color:rgba(245,241,235,.64);
+}
+.fvx-admin-main input[type="file"]::file-selector-button {
+  margin-right:.85rem;
+  border:1px solid rgba(214,163,109,.25);
+  border-radius:999px;
+  background:rgba(214,163,109,.1);
+  padding:.55rem .85rem;
+  color:#edc08d;
+  font-size:.65rem;
+  font-weight:700;
+}
+.fvx-admin-main button:not(:disabled),
+.fvx-admin-main a {
+  -webkit-tap-highlight-color:transparent;
+}
+.fvx-admin-main button[class*="uppercase"]:not([class*="rounded"]) {
+  border-radius:999px;
+}
+.fvx-admin-main .fvx-empty-state {
+  border:1px dashed rgba(214,163,109,.18);
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(214,163,109,.075),transparent 70%),
+    rgba(255,255,255,.012);
+}
+.fvx-admin-main .fvx-empty-state h2,
+.fvx-admin-main .fvx-empty-state h3 {
+  letter-spacing:-.025em;
+}
+.fvx-admin-main .fixed.inset-0 form[role="dialog"],
+.fvx-admin-main .fixed.inset-0 > form {
+  border:1px solid rgba(214,163,109,.19);
+  box-shadow:0 30px 110px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.045);
+}
+.fvx-admin-main .fixed.inset-0 [class*="sticky"][class*="top-"],
+.fvx-admin-main .fixed.inset-0 [class*="sticky"][class*="bottom-"] {
+  backdrop-filter:blur(18px);
+}
+@media (max-width: 640px) {
+  .fvx-admin-main [class*="overflow-x-auto"] table { min-width:620px; }
+  .fvx-admin-main fieldset { padding:1rem; }
+  .fvx-admin-main .fixed.inset-0 form[role="dialog"],
+  .fvx-admin-main .fixed.inset-0 > form { border-radius:1.15rem; }
+}
