@@ -24,7 +24,7 @@ export function ServicesPage() {
           <div className="fvx-service-catalogue">
             {services.map((service) => {
               const Icon = service.icon;
-              return <Reveal key={service.id} className="fvx-service-feature" id={service.id}>
+              return <Reveal key={service.id} className="fvx-service-feature"><div id={service.id} className="fvx-service-feature-anchor" />
                 <div className="fvx-service-feature-image">
                   <img src={service.image} alt={service.title + ' visual direction preview'} loading="lazy" />
                   <span>{service.no} / {service.label}</span>

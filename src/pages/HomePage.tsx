@@ -110,7 +110,7 @@ export function HomePage() {
           </div>
           <div className="fvx-service-cards">
             {services.map((service) => (
-              <Link key={service.no} to={'/services#' + service.category.toLowerCase().replaceAll(' ', '-')}
+              <Link key={service.no} to={'/services#' + service.category.toLowerCase().replace(/ /g, '-')}
                 className="fvx-service-card">
                 <div className="fvx-service-card-image">
                   <img src={service.image} alt={service.label + ' preview'} loading="lazy" />
