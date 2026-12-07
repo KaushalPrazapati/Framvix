@@ -96,7 +96,7 @@ export function AdminClientsPage() {
     const domain = normalizedEmail.split('@')[1] ?? '';
     const reservedDemoDomain =
       ['example.com', 'example.net', 'example.org', 'example.edu', 'invalid', 'test', 'localhost'].includes(domain) ||
-      /\\.(example|invalid|test|localhost)$/.test(domain);
+      domain.endsWith('.example') || domain.endsWith('.invalid') || domain.endsWith('.test') || domain.endsWith('.localhost');
 
     if (reservedDemoDomain) {
       setFeedback('This is a reserved demo email address and cannot receive invitations. Edit this client and enter a real email inbox you can access.');
