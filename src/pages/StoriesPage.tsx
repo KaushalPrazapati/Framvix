@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, BookOpen } from 'lucide-react';
 import { SEO } from '@/components/SEO';
-import { SectionHeading } from '@/components/SectionHeading';
+import { PublicPageHero } from '@/components/PublicPageHero';
 import { CategoryFilter } from '@/components/CategoryFilter';
 import { StoryCard } from '@/components/StoryCard';
 import { EditorialImage } from '@/components/EditorialImage';
@@ -57,15 +57,20 @@ export function StoriesPage() {
         path="/stories"
       />
 
-      <section className="bg-void pb-24 pt-32 sm:pb-32 sm:pt-40">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <SectionHeading
+      <section id="page-content" className="bg-void pb-24 sm:pb-32">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+          <PublicPageHero
             eyebrow="Wedding Journals"
-            title="Every Love Story Deserves Its Own Frame."
-            subtitle="Dedicated visual essays structured into intimate chapters—from quiet beginnings to the final celebration."
+            title="Every love story"
+            accent="has its own frame."
+            description="Step inside full celebrations through intimate visual chapters—from quiet beginnings to the final moments on the dance floor."
+            imageSrc={publishedStories[0]?.coverImage}
+            imageAlt={publishedStories[0]?.coverAlt ?? "FRAMVIX Studio wedding journal"}
+            imageLabel="The wedding journals"
+            meta="Real celebrations · Told with care"
           />
 
-          <div className="mt-12">
+          <div className="mt-10">
             <CategoryFilter
               categories={categories}
               active={activeCategory}
