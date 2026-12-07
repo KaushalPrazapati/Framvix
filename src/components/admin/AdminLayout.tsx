@@ -59,7 +59,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const pageLabel = useMemo(() => getPageLabel(location.pathname), [location.pathname]);
   const initials = (profile?.full_name || profile?.email || 'F')
     .trim()
-    .split(/\\s+/)
+    .split(/\s+/)
     .slice(0, 2)
     .map((part) => part[0])
     .join('')
