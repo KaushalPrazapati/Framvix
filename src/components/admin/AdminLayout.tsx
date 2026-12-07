@@ -20,6 +20,7 @@ import {
   UploadCloud,
   Users,
   X,
+  type LucideIcon,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { siteConfig } from '@/data/siteConfig';
@@ -43,6 +44,7 @@ const trustNav = [
 ];
 
 const allNav = [...studioNav, ...trustNav];
+type AdminNavItem = { label: string; path: string; icon: LucideIcon; hint: string };
 
 function getPageLabel(pathname: string) {
   return allNav.find((item) => item.path === pathname)?.label ?? 'Studio workspace';
@@ -86,7 +88,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     setSidebarOpen(false);
   }, [location.pathname]);
 
-  const renderLinks = (items: typeof studioNav) => items.map((item) => {
+  const renderLinks = (items: AdminNavItem[]) => items.map((item) => {
     const Icon = item.icon;
     return (
       <NavLink
