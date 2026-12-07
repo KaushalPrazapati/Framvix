@@ -91,6 +91,18 @@ export function AdminClientsPage() {
   const handleInvite = async (client: ClientRow) => {
     if (!supabase) return;
     setFeedback('');
+
+    const normalizedEmail = client.email.trim().toLowerCase();
+    const domain = normalizedEmail.split('@')[1] ?? '';
+    const reservedDemoDomain =
+      ['example.com', 'example.net', 'example.org', 'example.edu', 'invalid', 'test', 'localhost'].includes(domain) ||
+      /\\.(example|invalid|test|localhost)$/.test(domain);
+
+    if (reservedDemoDomain) {
+      setFeedback('This is a reserved demo email address and cannot receive invitations. Edit this client and enter a real email inbox you can access.');
+      return;
+    }
+
     setBusyClientId(client.id);
 
     if (client.user_id) {
@@ -117,7 +129,13 @@ export function AdminClientsPage() {
 
     setBusyClientId(null);
     if (error || !data?.success) {
-      setFeedback(`Invitation error: ${error?.message ?? data?.error ?? 'Check Edge Function logs'}`);
+      let message = data?.error ?? error?.message ?? 'The invitation could not be sent.';
+      const functionError = error as (typeof error & { context?: Response }) | null;
+      if (functionError?.context instanceof Response) {
+        const responseBody = await functionError.context.clone().json().catch(() => null);
+        if (typeof responseBody?.error === 'string') message = responseBody.error;
+      }
+      setFeedback(`Invitation error: ${message}`);
     } else {
       setFeedback(`Portal invitation email sent to ${client.email}.`);
       await loadClients();
