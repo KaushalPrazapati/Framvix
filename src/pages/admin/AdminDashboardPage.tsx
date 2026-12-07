@@ -263,7 +263,7 @@ export function AdminDashboardPage() {
                       <p className="truncate text-[12px] font-semibold text-white/88">{booking.client_name}</p>
                       <p className="mt-1 truncate text-[10px] text-white/42">{booking.event_type} {booking.location ? `· ${booking.location}` : ''}</p>
                     </div>
-                    <span className="fvx-dashboard-status">{booking.status.replaceAll('_', ' ')}</span>
+                    <span className="fvx-dashboard-status">{booking.status.replace(/_/g, ' ')}</span>
                   </div>
                 ))}
               </div>
@@ -300,7 +300,7 @@ export function AdminDashboardPage() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="text-[11px] font-semibold text-white/78">{activity.summary}</p>
-                      <p className="mt-1 text-[9px] uppercase tracking-[0.13em] text-white/32">{activity.action.replaceAll('_', ' ')}</p>
+                      <p className="mt-1 text-[9px] uppercase tracking-[0.13em] text-white/32">{activity.action.replace(/_/g, ' ')}</p>
                     </div>
                     <time className="shrink-0 pt-0.5 text-[9px] text-white/32">
                       {new Date(activity.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
