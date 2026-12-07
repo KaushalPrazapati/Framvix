@@ -62,11 +62,18 @@ async function buildPublicStory(admin: ReturnType<typeof createClient>, project:
 
   // A media-specific permission, when present, overrides the broader curated-album grant.
   const assetIds = assets.map((asset: any) => asset.id);
-  const { data: mediaPermissions } = await admin
+  const { data: mediaPermissions, error: mediaPermissionError } = await admin
     .from('media_publication_permissions')
     .select('media_id, website_publication, consent_confirmed_at, minors_present, minor_or_guardian_consent_confirmed')
     .eq('client_id', project.client_id)
     .in('media_id', assetIds);
+
+  // Consent overrides are privacy controls: never publish when their status
+  // cannot be verified. Treat lookup failures as a deny, not as no override.
+  if (mediaPermissionError) {
+    console.error('Media publication permission lookup failed:', mediaPermissionError.message);
+    return null;
+  }
 
   const mediaPermissionById = new Map(
     (mediaPermissions ?? []).map((permission: any) => [permission.media_id, permission])
