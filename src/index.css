@@ -2411,3 +2411,13 @@
   .fvx-footer-contact { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 30px; }
   .fvx-footer-bottom { flex-direction: column; font-size: 7px; }
 }
+
+
+
+/* Explicitly labelled non-client imagery used while the public portfolio is being populated. */
+.fvx-collection-preview-note { display: flex; align-items: flex-start; gap: 15px; border: 1px solid var(--line); border-left: 2px solid var(--accent); background: var(--page-raised); padding: 15px 18px; }
+.fvx-collection-preview-note strong { flex: 0 0 auto; color: var(--accent); font-size: 8px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.fvx-collection-preview-note span { color: var(--muted); font-size: 10px; line-height: 1.75; }
+@media (max-width: 640px) {
+  .fvx-collection-preview-note { flex-direction: column; gap: 7px; }
+}
