@@ -248,7 +248,7 @@ export function PortalGalleryDetailPage() {
             </p>
           </div>
         ) : passcodeLocked ? (
-          <div className="mx-auto max-w-md border border-hairline bg-charcoal/60 p-8 text-center">
+          <div className="fvx-portal-unlock-card mx-auto max-w-md border border-hairline bg-charcoal/60 p-8 text-center">
             <KeyRound className="mx-auto h-7 w-7 text-copper" />
             <h1 className="mt-4 font-serif text-3xl font-light text-ivory">{album.title}</h1>
             <p className="mt-2 text-xs text-muted">
@@ -277,7 +277,7 @@ export function PortalGalleryDetailPage() {
         ) : (
           <>
             {/* Gallery Header */}
-            <div className="flex flex-col justify-between gap-6 border-b border-hairline pb-8 lg:flex-row lg:items-end">
+            <div className="fvx-portal-gallery-hero flex flex-col justify-between gap-6 border-b border-hairline pb-8 lg:flex-row lg:items-end">
               <div>
                 <span className="text-[11px] uppercase tracking-widest2 text-copper">
                   {album.category} &middot; {album.delivery_status}
@@ -310,7 +310,7 @@ export function PortalGalleryDetailPage() {
             )}
 
             {/* Honest Security Notice */}
-            <div className="mt-6 flex items-start gap-3 border border-hairline bg-charcoal/40 p-4 text-xs text-muted">
+            <div className="fvx-portal-security-banner mt-6 flex items-start gap-3 border border-hairline bg-charcoal/40 p-4 text-xs text-muted">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-copper" />
               <p>
                 Delivered via authenticated private storage with short-lived signed URLs. For
@@ -320,7 +320,7 @@ export function PortalGalleryDetailPage() {
             </div>
 
             {/* Filter Bar */}
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="fvx-portal-filterbar mt-8 flex flex-wrap gap-2">
               {(['ALL', 'PHOTOS', 'VIDEOS', 'FAVOURITES'] as const).map((tab) => (
                 <button
                   key={tab}
@@ -351,7 +351,7 @@ export function PortalGalleryDetailPage() {
                   return (
                     <article
                       key={item.id}
-                      className="flex flex-col border border-hairline bg-charcoal/40"
+                      className="fvx-portal-media-card flex flex-col border border-hairline bg-charcoal/40"
                     >
                       {item.media_type === 'VIDEO' ? (
                         <VideoPlayer
